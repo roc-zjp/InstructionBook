@@ -77,7 +77,16 @@ def main():
         )
 
         report_lines.append(f"### 📘 `{rep['id']}` — {sub['title']}")
-        report_lines.append(f"- **品牌 / 分类**：{sub['brand']} / {sub['category']}")
+        report_lines.append(f"- **品牌 / 分类**：{rep['brand']} / {rep['category']}")
+        new_terms = []
+        if rep.get("isNewBrand"):
+            new_terms.append(f"新品牌 `{rep['brand']}`")
+        if rep.get("isNewCategory"):
+            new_terms.append(f"新分类 `{rep['category']}`")
+        if new_terms:
+            report_lines.append(
+                f"- 🆕 **新增词条提醒**：检测到 {'、'.join(new_terms)}（已自动写入 `data/taxonomy.json`，Merge 前请确认不是已有词条的别名或错别字）"
+            )
         report_lines.append(f"- **适用型号**：{', '.join(sub.get('models', [])) or '未填写'}")
         report_lines.append(f"- **清洗后规模**：{rep['pages']} 页，合计 **{rep['totalKB']} KB**（已去 EXIF + 文档漂白 + WebP 压缩）")
         report_lines.append(f"- **RapidOCR 平均置信度**：`{rep['avgConf']:.1%}`")

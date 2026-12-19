@@ -49,16 +49,46 @@ def load_taxonomy() -> dict[str, Any]:
     return {"brands": [], "categories": []}
 
 
-def normalize_term(value: str, entries: list[dict[str, Any]]) -> str:
+def normalize_term(value: str, entries: list[dict[str, Any]]) -> tuple[str, bool]:
+    """返回 (规范名称, 是否为全新未收录词条)。"""
     cleaned = value.strip()
     lower = cleaned.lower()
     for entry in entries:
         if entry["name"].lower() == lower:
-            return entry["name"]
+            return entry["name"], False
         for alias in entry.get("aliases", []):
             if alias.lower() == lower:
-                return entry["name"]
-    return cleaned
+                return entry["name"], False
+    return cleaned, True
+
+
+def save_taxonomy(taxonomy: dict[str, Any]) -> None:
+    TAXONOMY_PATH.write_text(
+        json.dumps(taxonomy, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+
+def ensure_taxonomy_terms(brand: str, category: str) -> tuple[str, str, bool, bool]:
+    """规范化品牌与分类；若是新词条则自动追加到 data/taxonomy.json。"""
+    taxonomy = load_taxonomy()
+    brands = taxonomy.setdefault("brands", [])
+    categories = taxonomy.setdefault("categories", [])
+
+    norm_brand, is_new_brand = normalize_term(brand, brands)
+    norm_category, is_new_category = normalize_term(category, categories)
+
+    changed = False
+    if is_new_brand and norm_brand:
+        brands.append({"name": norm_brand, "aliases": []})
+        changed = True
+    if is_new_category and norm_category:
+        categories.append({"name": norm_category, "aliases": []})
+        changed = True
+    if changed:
+        save_taxonomy(taxonomy)
+
+    return norm_brand, norm_category, is_new_brand, is_new_category
 
 
 def natural_sort_key(path: Path) -> list[Any]:
@@ -254,9 +284,7 @@ def process_manual(
     toc: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """处理单本说明书（支持图片列表或单个 PDF），写入 data/manuals/<manual_id>/。"""
-    taxonomy = load_taxonomy()
-    norm_brand = normalize_term(brand, taxonomy.get("brands", []))
-    norm_category = normalize_term(category, taxonomy.get("categories", []))
+    norm_brand, norm_category, is_new_brand, is_new_category = ensure_taxonomy_terms(brand, category)
 
     manual_dir = MANUALS_DIR / manual_id
     pages_dir = manual_dir / "pages"
@@ -354,6 +382,10 @@ def process_manual(
 
     return {
         "id": manual_id,
+        "brand": norm_brand,
+        "category": norm_category,
+        "isNewBrand": is_new_brand,
+        "isNewCategory": is_new_category,
         "pages": len(pages_meta),
         "totalKB": round(sum(p["sizeBytes"] for p in pages_meta) / 1024, 1),
         "avgConf": avg_conf,

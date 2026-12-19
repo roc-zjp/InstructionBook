@@ -186,13 +186,15 @@ export const UploadView: React.FC<UploadViewProps> = ({ index, workerUrl, onBack
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">品牌 *</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                品牌 * <span className="font-normal text-slate-400">（列表没有可直接输入新增）</span>
+              </label>
               <input
                 list="brand-options"
                 required
                 value={brand}
                 onChange={(e) => setBrand(e.target.value)}
-                placeholder="如：西门子、美的、万家乐"
+                placeholder="选择或输入新品牌，如：戴森、西门子"
                 className="w-full rounded-xl bg-slate-50 ring-1 ring-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none"
               />
               <datalist id="brand-options">
@@ -200,16 +202,30 @@ export const UploadView: React.FC<UploadViewProps> = ({ index, workerUrl, onBack
                   <option key={b.name} value={b.name} />
                 ))}
               </datalist>
+              {brand.trim() && (() => {
+                const q = brand.trim().toLowerCase();
+                const exact = index.taxonomy.brands.find((b) => b.name.toLowerCase() === q);
+                const aliasHit = !exact && index.taxonomy.brands.find((b) => b.aliases.some((a) => a.toLowerCase() === q));
+                if (aliasHit) {
+                  return <p className="mt-1 text-[11px] text-teal-700">✓ 将自动归一为规范品牌：{aliasHit.name}</p>;
+                }
+                if (!exact) {
+                  return <p className="mt-1 text-[11px] text-amber-700">🆕 将作为新品牌「{brand.trim()}」提交审核并加入词表</p>;
+                }
+                return null;
+              })()}
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">产品分类 *</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                产品分类 * <span className="font-normal text-slate-400">（列表没有可直接输入新增）</span>
+              </label>
               <input
                 list="category-options"
                 required
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                placeholder="如：洗碗机、燃气热水器"
+                placeholder="选择或输入新分类，如：空气炸锅、洗碗机"
                 className="w-full rounded-xl bg-slate-50 ring-1 ring-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-teal-600 focus:outline-none"
               />
               <datalist id="category-options">
@@ -217,6 +233,18 @@ export const UploadView: React.FC<UploadViewProps> = ({ index, workerUrl, onBack
                   <option key={c.name} value={c.name} />
                 ))}
               </datalist>
+              {category.trim() && (() => {
+                const q = category.trim().toLowerCase();
+                const exact = index.taxonomy.categories.find((c) => c.name.toLowerCase() === q);
+                const aliasHit = !exact && index.taxonomy.categories.find((c) => c.aliases.some((a) => a.toLowerCase() === q));
+                if (aliasHit) {
+                  return <p className="mt-1 text-[11px] text-teal-700">✓ 将自动归一为规范分类：{aliasHit.name}</p>;
+                }
+                if (!exact) {
+                  return <p className="mt-1 text-[11px] text-amber-700">🆕 将作为新分类「{category.trim()}」提交审核并加入词表</p>;
+                }
+                return null;
+              })()}
             </div>
           </div>
 
