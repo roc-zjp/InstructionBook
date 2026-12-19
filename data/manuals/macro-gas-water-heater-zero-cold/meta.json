@@ -1,10 +1,17 @@
 {
   "id": "macro-gas-water-heater-zero-cold",
-  "title": "万家乐零冷水家用燃气快速热水器使用说明书",
+  "title": "万家乐零冷水家用燃气快速热水器（S9 / R9 系列）使用说明书",
   "brand": "万家乐",
   "category": "燃气热水器",
   "models": [
-    "零冷水系列 (V01)"
+    "JSQ26-S9",
+    "JSQ28-S9",
+    "JSQ30-S9",
+    "JSQ34-S9",
+    "JSQ26-13R9",
+    "JSQ28-14R9",
+    "JSQ30-16R9",
+    "JSQ34-18R9"
   ],
   "quality": "scanned",
   "hasGuide": true,

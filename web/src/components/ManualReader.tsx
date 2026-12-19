@@ -97,7 +97,43 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
   }, [manualId, initialPage]);
 
   const ocrPageMap = useMemo(() => parseOcrPages(ocrMd), [ocrMd]);
-  const guideHtml = useMemo(() => (guideMd ? (marked.parse(guideMd) as string) : ""), [guideMd]);
+
+  const { guideHtml, guideSections } = useMemo(() => {
+    if (!guideMd) return { guideHtml: "", guideSections: [] as { id: string; title: string }[] };
+    // 将 guide.md 中的相对路径 ./figures/xxx.webp 重写为可访问的静态数据路径
+    const rewritten = guideMd.replace(
+      /!\[([^\]]*)\]\((?:\.\/)?(figures\/[^)]+)\)/g,
+      `![$1](./data/manuals/${manualId}/$2)`
+    );
+    const sections: { id: string; title: string }[] = [];
+    let html = marked.parse(rewritten) as string;
+    let idx = 0;
+    html = html.replace(/<h2>(.*?)<\/h2>/g, (_m, inner) => {
+      idx += 1;
+      const id = `guide-sec-${idx}`;
+      const plainTitle = String(inner).replace(/<[^>]+>/g, "").replace(/（对应扫描件.*?）/g, "").trim();
+      sections.push({ id, title: plainTitle });
+      return `<h2 id="${id}">${inner}</h2>`;
+    });
+    return { guideHtml: html, guideSections: sections };
+  }, [guideMd, manualId]);
+
+  const [copiedPrompt, setCopiedPrompt] = useState(false);
+  const copyCuratePrompt = async () => {
+    const prompt = [
+      `请将下面这份由 OCR 提取的家电说明书全文，严格整理为 InstructionBook 标准「全章精编版 Markdown（guide.md）」：`,
+      `1. 必须完整保留原书所有实用章节（产品规格、安装要求与尺寸、操作面板与所有功能模式、保养/清洁/防冻步骤、完整故障代码表、售后包修政策），严禁过度删减；`,
+      `2. 仅去除重复套话和空白页，修正明显的 OCR 错别字（尤其是故障代码如 EO->E0、数字与单位）；`,
+      `3. 规格参数、功能模式、故障代码使用规范 Markdown 表格，步骤用编号列表，并在章节标题后注明「（对应扫描件第 X 页）」；`,
+      `4. 严禁编造说明书中不存在的参数或代码。`,
+      ``,
+      `--- 以下是《${meta?.title || manualId}》OCR 全文 ---`,
+      ocrMd,
+    ].join("\n");
+    await navigator.clipboard.writeText(prompt);
+    setCopiedPrompt(true);
+    setTimeout(() => setCopiedPrompt(false), 2500);
+  };
 
   const openQrModal = async () => {
     const shareUrl = window.location.href;
@@ -329,13 +365,13 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
         )}
       </div>
 
-      {/* MODE 1: 精编速查版 */}
+      {/* MODE 1: 全章精编版 */}
       {mode === "guide" && meta.hasGuide && (
         <div className="bg-white rounded-2xl p-5 sm:p-8 shadow-sm ring-1 ring-slate-200/80">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-100">
             <div className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-800 bg-amber-50 px-3 py-1 rounded-full">
               <Sparkles className="w-3.5 h-3.5" />
-              手机自适应精编版 · 重点整理操作面板与故障代码
+              全章图文精编版 · 保留完整参数、安装、功能、防冻与故障表
             </div>
             <div className="flex items-center gap-2">
               <button
@@ -356,6 +392,24 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
               </button>
             </div>
           </div>
+
+          {guideSections.length > 0 && (
+            <div className="mb-5 flex flex-wrap items-center gap-1.5 pb-3 border-b border-slate-100">
+              <span className="text-xs text-slate-400 mr-1">章节直达：</span>
+              {guideSections.map((sec) => (
+                <button
+                  key={sec.id}
+                  type="button"
+                  onClick={() => {
+                    document.getElementById(sec.id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-teal-50 hover:text-teal-800 text-xs font-medium text-slate-700 transition"
+                >
+                  {sec.title}
+                </button>
+              ))}
+            </div>
+          )}
 
           <div className="guide-prose" dangerouslySetInnerHTML={{ __html: guideHtml }} />
         </div>
@@ -595,11 +649,23 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                 </div>
               )}
               <div className="flex flex-col gap-2">
-                <label className="text-xs font-medium text-slate-600">
-                  {editTarget === "guide.md"
-                    ? "支持标准 Markdown 表格（可直接把原图丢给免费 AI 生成后粘贴）："
-                    : "修改本页识别有误的文字或故障代码（如把 E1S 改为 E15）："}
-                </label>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="text-xs font-medium text-slate-600">
+                    {editTarget === "guide.md"
+                      ? "支持标准 Markdown 表格（可一键复制 OCR+模板去免费 AI 生成后粘贴）："
+                      : "修改本页识别有误的文字或故障代码（如把 E1S 改为 E15）："}
+                  </label>
+                  {editTarget === "guide.md" && ocrMd && (
+                    <button
+                      type="button"
+                      onClick={copyCuratePrompt}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 hover:bg-teal-100 text-[11px] font-medium transition"
+                    >
+                      {copiedPrompt ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                      {copiedPrompt ? "已复制 OCR + 精编模板提示词" : "一键复制 OCR + 精编模板去问免费 AI"}
+                    </button>
+                  )}
+                </div>
                 <textarea
                   value={editText}
                   onChange={(e) => setEditText(e.target.value)}

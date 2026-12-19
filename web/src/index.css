@@ -56,3 +56,9 @@
 .guide-prose strong {
   @apply font-semibold text-slate-900;
 }
+.guide-prose img {
+  @apply mx-auto my-4 max-w-full rounded-xl ring-1 ring-slate-200 shadow-sm bg-white p-1.5;
+}
+.guide-prose hr {
+  @apply my-5 border-slate-200/80;
+}
