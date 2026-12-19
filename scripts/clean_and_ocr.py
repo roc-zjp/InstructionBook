@@ -20,10 +20,6 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-import cv2
-import numpy as np
-from PIL import Image, ImageOps
-
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = REPO_ROOT / "data"
 MANUALS_DIR = DATA_DIR / "manuals"
@@ -73,15 +69,21 @@ def md5_bytes(data: bytes) -> str:
     return hashlib.md5(data).hexdigest()
 
 
-def load_image_no_exif(img_path: Path) -> np.ndarray:
+def load_image_no_exif(img_path: Path) -> Any:
     """用 Pillow 读取并应用 EXIF 旋转，再转为 OpenCV BGR（天然剥离所有 EXIF 隐私信息）。"""
+    import cv2
+    import numpy as np
+    from PIL import Image, ImageOps
+
     with Image.open(img_path) as im:
         im = ImageOps.exif_transpose(im).convert("RGB")
         arr = np.array(im)
     return cv2.cvtColor(arr, cv2.COLOR_RGB2BGR)
 
 
-def resize_if_needed(bgr: np.ndarray, max_width: int = MAX_IMAGE_WIDTH) -> np.ndarray:
+def resize_if_needed(bgr: Any, max_width: int = MAX_IMAGE_WIDTH) -> Any:
+    import cv2
+
     h, w = bgr.shape[:2]
     if w <= max_width:
         return bgr
@@ -90,20 +92,26 @@ def resize_if_needed(bgr: np.ndarray, max_width: int = MAX_IMAGE_WIDTH) -> np.nd
     return cv2.resize(bgr, (max_width, new_h), interpolation=cv2.INTER_AREA)
 
 
-def is_dark_photo_cover(bgr: np.ndarray) -> bool:
+def is_dark_photo_cover(bgr: Any) -> bool:
     """判断是否为大面积暗色摄影封面（例如西门子洗碗机封面），避免过度漂白破坏图片。"""
+    import cv2
+    import numpy as np
+
     gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
     dark_ratio = float(np.mean(gray < 100))
     return dark_ratio > 0.35
 
 
-def bleach_document(bgr: np.ndarray) -> np.ndarray:
+def bleach_document(bgr: Any) -> Any:
     """
     类「扫描全能王」文档漂白算法：
     - 对白纸黑字/灰底内页：使用大核形态学闭运算估计光照背景，除法消除阴影与发灰底色，
       再做柔和色阶拉伸与轻度锐化，保留插画与灰底提示框层次。
     - 对暗色摄影封面：仅做轻度 CLAHE 对比度优化与白平衡，不破坏照片质感。
     """
+    import cv2
+    import numpy as np
+
     if is_dark_photo_cover(bgr):
         lab = cv2.cvtColor(bgr, cv2.COLOR_BGR2LAB)
         l_ch, a_ch, b_ch = cv2.split(lab)
@@ -148,7 +156,10 @@ def bleach_document(bgr: np.ndarray) -> np.ndarray:
     return sharpened
 
 
-def save_webp(bgr: np.ndarray, dest: Path, quality: int = WEBP_QUALITY) -> tuple[int, int, int]:
+def save_webp(bgr: Any, dest: Path, quality: int = WEBP_QUALITY) -> tuple[int, int, int]:
+    import cv2
+    from PIL import Image
+
     rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
     im = Image.fromarray(rgb)
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -158,7 +169,7 @@ def save_webp(bgr: np.ndarray, dest: Path, quality: int = WEBP_QUALITY) -> tuple
     return w, h, size_bytes
 
 
-def run_ocr_on_image(bgr: np.ndarray) -> tuple[str, float]:
+def run_ocr_on_image(bgr: Any) -> tuple[str, float]:
     """调用离线 RapidOCR，返回 (识别文本, 平均置信度)。"""
     engine = get_ocr_engine()
     result, _ = engine(bgr)
@@ -178,7 +189,9 @@ def run_ocr_on_image(bgr: np.ndarray) -> tuple[str, float]:
 
 def extract_pdf_pages(pdf_path: Path, out_pages_dir: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """用 PyMuPDF 解析 PDF：原生提取 100% 精准文本，并渲染每页高清 WebP 供移动端阅读。"""
+    import cv2
     import fitz
+    import numpy as np
 
     doc = fitz.open(pdf_path)
     pages_meta: list[dict[str, Any]] = []
