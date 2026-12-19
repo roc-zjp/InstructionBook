@@ -1,0 +1,80 @@
+{
+  "id": "micoe-smart-drying-rack",
+  "title": "四季沐歌智能晾衣机使用说明书",
+  "brand": "四季沐歌",
+  "category": "智能晾衣机",
+  "models": [
+    "智能晾衣机系列"
+  ],
+  "quality": "scanned",
+  "hasGuide": false,
+  "sourceType": "images",
+  "pageCount": 7,
+  "avgOcrConfidence": 0.973,
+  "keyPages": [
+    2,
+    3,
+    6
+  ],
+  "lowConfidencePages": [],
+  "toc": [],
+  "pages": [
+    {
+      "page": 1,
+      "file": "pages/001.webp",
+      "width": 1600,
+      "height": 2350,
+      "sizeBytes": 317808,
+      "sourceHash": "5b1b7f96ba5a548b6589c6dc029cc33e"
+    },
+    {
+      "page": 2,
+      "file": "pages/002.webp",
+      "width": 1600,
+      "height": 1088,
+      "sizeBytes": 139268,
+      "sourceHash": "2b2d6dbaf4cf36a07a2bb1641d4da32e"
+    },
+    {
+      "page": 3,
+      "file": "pages/003.webp",
+      "width": 1600,
+      "height": 1189,
+      "sizeBytes": 95376,
+      "sourceHash": "c7d7bf55f877dd8f934b1927f27d9f35"
+    },
+    {
+      "page": 4,
+      "file": "pages/004.webp",
+      "width": 1600,
+      "height": 2364,
+      "sizeBytes": 291578,
+      "sourceHash": "8d1dbdb60eecafc0398249f28f39f943"
+    },
+    {
+      "page": 5,
+      "file": "pages/005.webp",
+      "width": 1600,
+      "height": 2400,
+      "sizeBytes": 342832,
+      "sourceHash": "a89e02fdb156324859f0819c038cdcee"
+    },
+    {
+      "page": 6,
+      "file": "pages/006.webp",
+      "width": 1600,
+      "height": 2346,
+      "sizeBytes": 224512,
+      "sourceHash": "9a2cdea6898786a4af85d7ae6db897f1"
+    },
+    {
+      "page": 7,
+      "file": "pages/007.webp",
+      "width": 1600,
+      "height": 2233,
+      "sizeBytes": 659162,
+      "sourceHash": "e0e69571f71698eded7c969df03d7ef9"
+    }
+  ],
+  "updatedAt": "2026-12-19"
+}

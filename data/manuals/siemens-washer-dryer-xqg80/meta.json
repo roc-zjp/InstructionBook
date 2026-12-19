@@ -1,0 +1,350 @@
+{
+  "id": "siemens-washer-dryer-xqg80",
+  "title": "西门子洗衣干衣机 XQG80-WD12G / WD14G 系列使用说明书",
+  "brand": "西门子",
+  "category": "洗衣干衣机",
+  "models": [
+    "XQG80-WD12G4M02W",
+    "XQG80-WD12G4M82W",
+    "XQG80-WD14G4J02W",
+    "XQG80-WD14G4J42W",
+    "XQG80-WD14G4M32W",
+    "XQG80-WD14G4M82W"
+  ],
+  "quality": "scanned",
+  "hasGuide": false,
+  "sourceType": "images",
+  "pageCount": 38,
+  "avgOcrConfidence": 0.975,
+  "keyPages": [
+    3,
+    4,
+    6,
+    7,
+    13,
+    14,
+    15,
+    16,
+    17,
+    20,
+    21,
+    22,
+    23,
+    28,
+    30,
+    31,
+    33,
+    34,
+    35,
+    36
+  ],
+  "lowConfidencePages": [],
+  "toc": [],
+  "pages": [
+    {
+      "page": 1,
+      "file": "pages/001.webp",
+      "width": 1600,
+      "height": 2212,
+      "sizeBytes": 805224,
+      "sourceHash": "eac7b272a6f5687151e04b1bee50b26c"
+    },
+    {
+      "page": 2,
+      "file": "pages/002.webp",
+      "width": 1600,
+      "height": 2331,
+      "sizeBytes": 286218,
+      "sourceHash": "b2043fc2b5aeaab8d2b05ecedc7be500"
+    },
+    {
+      "page": 3,
+      "file": "pages/003.webp",
+      "width": 1600,
+      "height": 2230,
+      "sizeBytes": 361616,
+      "sourceHash": "ebfe252e794e3df468bc7dfdd337a8fc"
+    },
+    {
+      "page": 4,
+      "file": "pages/004.webp",
+      "width": 1600,
+      "height": 2386,
+      "sizeBytes": 363480,
+      "sourceHash": "93b246932a38a826cb6975f6f9b94459"
+    },
+    {
+      "page": 5,
+      "file": "pages/005.webp",
+      "width": 1600,
+      "height": 2280,
+      "sizeBytes": 388290,
+      "sourceHash": "34976d2ff7042fc4e7d77bbe9f9e6132"
+    },
+    {
+      "page": 6,
+      "file": "pages/006.webp",
+      "width": 1600,
+      "height": 2338,
+      "sizeBytes": 402694,
+      "sourceHash": "afd4d861e38adaae9239c9cc7b6b635a"
+    },
+    {
+      "page": 7,
+      "file": "pages/007.webp",
+      "width": 1600,
+      "height": 2261,
+      "sizeBytes": 318630,
+      "sourceHash": "5a8cf686b70b759f9c4702626ac46662"
+    },
+    {
+      "page": 8,
+      "file": "pages/008.webp",
+      "width": 1600,
+      "height": 2289,
+      "sizeBytes": 319962,
+      "sourceHash": "36cea62f4c7864f7c15b139b958a1fe2"
+    },
+    {
+      "page": 9,
+      "file": "pages/009.webp",
+      "width": 1600,
+      "height": 2375,
+      "sizeBytes": 435064,
+      "sourceHash": "60774a26612cb5fd0d3b14647c5bf6c8"
+    },
+    {
+      "page": 10,
+      "file": "pages/010.webp",
+      "width": 1600,
+      "height": 2325,
+      "sizeBytes": 429322,
+      "sourceHash": "33b42fdfdb652337bc31f86660489a86"
+    },
+    {
+      "page": 11,
+      "file": "pages/011.webp",
+      "width": 1600,
+      "height": 2309,
+      "sizeBytes": 417918,
+      "sourceHash": "004131629c7624a0e45a414ded59dd75"
+    },
+    {
+      "page": 12,
+      "file": "pages/012.webp",
+      "width": 1600,
+      "height": 2311,
+      "sizeBytes": 302072,
+      "sourceHash": "5b12a6d36df252af231a7810bc2aaf13"
+    },
+    {
+      "page": 13,
+      "file": "pages/013.webp",
+      "width": 1600,
+      "height": 2245,
+      "sizeBytes": 374926,
+      "sourceHash": "8c10a4ecf92fcdda20220c8172756787"
+    },
+    {
+      "page": 14,
+      "file": "pages/014.webp",
+      "width": 1600,
+      "height": 2389,
+      "sizeBytes": 568340,
+      "sourceHash": "3aac33c598eeb750d23b08d9a5820503"
+    },
+    {
+      "page": 15,
+      "file": "pages/015.webp",
+      "width": 1600,
+      "height": 3279,
+      "sizeBytes": 406962,
+      "sourceHash": "59a066466c52011ecbf2ed7883a0d566"
+    },
+    {
+      "page": 16,
+      "file": "pages/016.webp",
+      "width": 1600,
+      "height": 2186,
+      "sizeBytes": 402312,
+      "sourceHash": "cd552cf30d5658c82660aba75acfc753"
+    },
+    {
+      "page": 17,
+      "file": "pages/017.webp",
+      "width": 1600,
+      "height": 2220,
+      "sizeBytes": 372044,
+      "sourceHash": "bda468715c78db55e3205de0070c0499"
+    },
+    {
+      "page": 18,
+      "file": "pages/018.webp",
+      "width": 1600,
+      "height": 2284,
+      "sizeBytes": 471444,
+      "sourceHash": "f37b2f300f3bce033bab82540a642eb1"
+    },
+    {
+      "page": 19,
+      "file": "pages/019.webp",
+      "width": 1600,
+      "height": 2341,
+      "sizeBytes": 467976,
+      "sourceHash": "4446db8f757a669017cb3bf556071a6c"
+    },
+    {
+      "page": 20,
+      "file": "pages/020.webp",
+      "width": 1600,
+      "height": 2402,
+      "sizeBytes": 355044,
+      "sourceHash": "6dbe97aa2ff673d0f83d494faecb9793"
+    },
+    {
+      "page": 21,
+      "file": "pages/021.webp",
+      "width": 1600,
+      "height": 2224,
+      "sizeBytes": 343790,
+      "sourceHash": "4784a8bc5f7c72e5268318c64f2b5814"
+    },
+    {
+      "page": 22,
+      "file": "pages/022.webp",
+      "width": 1600,
+      "height": 2331,
+      "sizeBytes": 471148,
+      "sourceHash": "f07a7bee50e88ec06456f3bccee5f529"
+    },
+    {
+      "page": 23,
+      "file": "pages/023.webp",
+      "width": 1600,
+      "height": 2417,
+      "sizeBytes": 404778,
+      "sourceHash": "a160fc7e0f8eaa47f33077cda58df2c1"
+    },
+    {
+      "page": 24,
+      "file": "pages/024.webp",
+      "width": 1600,
+      "height": 2783,
+      "sizeBytes": 535368,
+      "sourceHash": "0791ffc0c5f938f0412413a080f1d718"
+    },
+    {
+      "page": 25,
+      "file": "pages/025.webp",
+      "width": 1600,
+      "height": 2299,
+      "sizeBytes": 349984,
+      "sourceHash": "04a8a852c20d9953707633aee1a4c954"
+    },
+    {
+      "page": 26,
+      "file": "pages/026.webp",
+      "width": 1600,
+      "height": 2349,
+      "sizeBytes": 339618,
+      "sourceHash": "04ed9087395ea8670784c3021cedf325"
+    },
+    {
+      "page": 27,
+      "file": "pages/027.webp",
+      "width": 1600,
+      "height": 2262,
+      "sizeBytes": 404284,
+      "sourceHash": "ce558c44818f283f57bbf61b82ef82c1"
+    },
+    {
+      "page": 28,
+      "file": "pages/028.webp",
+      "width": 1600,
+      "height": 2294,
+      "sizeBytes": 412008,
+      "sourceHash": "db84534c212665312f093713acbc919c"
+    },
+    {
+      "page": 29,
+      "file": "pages/029.webp",
+      "width": 1600,
+      "height": 2314,
+      "sizeBytes": 241580,
+      "sourceHash": "245bdab411254cc67f2a4ae76b37ea8b"
+    },
+    {
+      "page": 30,
+      "file": "pages/030.webp",
+      "width": 1600,
+      "height": 2352,
+      "sizeBytes": 308250,
+      "sourceHash": "d20b8dbd2ce180f1578842f1a06a34bc"
+    },
+    {
+      "page": 31,
+      "file": "pages/031.webp",
+      "width": 1600,
+      "height": 2764,
+      "sizeBytes": 463226,
+      "sourceHash": "92c78ddbe0ac8264d3954f6e3c90dab1"
+    },
+    {
+      "page": 32,
+      "file": "pages/032.webp",
+      "width": 1600,
+      "height": 2294,
+      "sizeBytes": 402642,
+      "sourceHash": "e5eb2f61ac2757ded518622ad7c7526e"
+    },
+    {
+      "page": 33,
+      "file": "pages/033.webp",
+      "width": 1600,
+      "height": 2328,
+      "sizeBytes": 392058,
+      "sourceHash": "e4c2e0e9e5fa335aad0782c0647d8687"
+    },
+    {
+      "page": 34,
+      "file": "pages/034.webp",
+      "width": 1600,
+      "height": 2290,
+      "sizeBytes": 491988,
+      "sourceHash": "abe9bab227dad855b985183c9b8ba5bd"
+    },
+    {
+      "page": 35,
+      "file": "pages/035.webp",
+      "width": 1600,
+      "height": 2222,
+      "sizeBytes": 478974,
+      "sourceHash": "28278445fa7de1ea8dad0a6b93b7d0bb"
+    },
+    {
+      "page": 36,
+      "file": "pages/036.webp",
+      "width": 1600,
+      "height": 2271,
+      "sizeBytes": 335156,
+      "sourceHash": "181182c227edda603db45615d191b654"
+    },
+    {
+      "page": 37,
+      "file": "pages/037.webp",
+      "width": 1600,
+      "height": 2721,
+      "sizeBytes": 539088,
+      "sourceHash": "4ecd90fd7f9843878d2c28b65ed6d5db"
+    },
+    {
+      "page": 38,
+      "file": "pages/038.webp",
+      "width": 1600,
+      "height": 2401,
+      "sizeBytes": 518432,
+      "sourceHash": "4eef13ddff58ecac5c0937c523cf5831"
+    }
+  ],
+  "updatedAt": "2026-12-19"
+}

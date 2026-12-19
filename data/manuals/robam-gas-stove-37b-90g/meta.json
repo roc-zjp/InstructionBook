@@ -1,0 +1,155 @@
+{
+  "id": "robam-gas-stove-37b-90g",
+  "title": "老板燃气灶 JT(Y/T/R)-37B / 37G / 90G / 9B00 系列说明书",
+  "brand": "老板",
+  "category": "燃气灶",
+  "models": [
+    "JT(Y/T/R)-37B0",
+    "JT(Y/T/R)-37B2",
+    "JT(Y/T/R)-37G1",
+    "JT(Y/T/R)-90G1",
+    "JT(Y/T/R)-9B00"
+  ],
+  "quality": "scanned",
+  "hasGuide": false,
+  "sourceType": "images",
+  "pageCount": 15,
+  "avgOcrConfidence": 0.972,
+  "keyPages": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    10,
+    11,
+    12
+  ],
+  "lowConfidencePages": [
+    11
+  ],
+  "toc": [],
+  "pages": [
+    {
+      "page": 1,
+      "file": "pages/001.webp",
+      "width": 1600,
+      "height": 2205,
+      "sizeBytes": 353166,
+      "sourceHash": "fda360e6499adf429b1dc49df343ad5d"
+    },
+    {
+      "page": 2,
+      "file": "pages/002.webp",
+      "width": 1600,
+      "height": 2282,
+      "sizeBytes": 557106,
+      "sourceHash": "76189426af5f66b840b357a4a419ea32"
+    },
+    {
+      "page": 3,
+      "file": "pages/003.webp",
+      "width": 1600,
+      "height": 2299,
+      "sizeBytes": 455742,
+      "sourceHash": "21a18301f34668e246d84cbdecd8b57c"
+    },
+    {
+      "page": 4,
+      "file": "pages/004.webp",
+      "width": 1600,
+      "height": 2296,
+      "sizeBytes": 442744,
+      "sourceHash": "82373822488ace4c8fa296cc53a2a96a"
+    },
+    {
+      "page": 5,
+      "file": "pages/005.webp",
+      "width": 1600,
+      "height": 2421,
+      "sizeBytes": 574020,
+      "sourceHash": "7b52b24b24ab0009626f98b871658b26"
+    },
+    {
+      "page": 6,
+      "file": "pages/006.webp",
+      "width": 1600,
+      "height": 2272,
+      "sizeBytes": 492188,
+      "sourceHash": "b7db3c16d91967f4715639aaeb2dceb8"
+    },
+    {
+      "page": 7,
+      "file": "pages/007.webp",
+      "width": 1600,
+      "height": 2332,
+      "sizeBytes": 466868,
+      "sourceHash": "bd7f21d333720d4af23f7ed377beba76"
+    },
+    {
+      "page": 8,
+      "file": "pages/008.webp",
+      "width": 1600,
+      "height": 2319,
+      "sizeBytes": 460002,
+      "sourceHash": "1e829d6d418ac3868c25aeef979a9c49"
+    },
+    {
+      "page": 9,
+      "file": "pages/009.webp",
+      "width": 1600,
+      "height": 2326,
+      "sizeBytes": 575238,
+      "sourceHash": "2aceebc935a650d59600959b45062bf2"
+    },
+    {
+      "page": 10,
+      "file": "pages/010.webp",
+      "width": 1600,
+      "height": 2309,
+      "sizeBytes": 453294,
+      "sourceHash": "15d5703966ecd2e514a119e6d223ec49"
+    },
+    {
+      "page": 11,
+      "file": "pages/011.webp",
+      "width": 1600,
+      "height": 2421,
+      "sizeBytes": 494956,
+      "sourceHash": "5a1d8926dfd857aeee4e74229523d892"
+    },
+    {
+      "page": 12,
+      "file": "pages/012.webp",
+      "width": 1600,
+      "height": 2793,
+      "sizeBytes": 637006,
+      "sourceHash": "fffb84823d956e997026a612de896fe3"
+    },
+    {
+      "page": 13,
+      "file": "pages/013.webp",
+      "width": 1600,
+      "height": 2352,
+      "sizeBytes": 573470,
+      "sourceHash": "ca09d4f239db7af221f21129c89e3053"
+    },
+    {
+      "page": 14,
+      "file": "pages/014.webp",
+      "width": 1600,
+      "height": 2266,
+      "sizeBytes": 906332,
+      "sourceHash": "3246e14ff4706490b2c6e527cb399543"
+    },
+    {
+      "page": 15,
+      "file": "pages/015.webp",
+      "width": 1600,
+      "height": 2235,
+      "sizeBytes": 523350,
+      "sourceHash": "5c72cdd13e6fbd66a616567b9dbf0492"
+    }
+  ],
+  "updatedAt": "2026-12-19"
+}

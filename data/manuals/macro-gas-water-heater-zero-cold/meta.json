@@ -1,0 +1,179 @@
+{
+  "id": "macro-gas-water-heater-zero-cold",
+  "title": "万家乐零冷水家用燃气快速热水器使用说明书",
+  "brand": "万家乐",
+  "category": "燃气热水器",
+  "models": [
+    "零冷水系列 (V01)"
+  ],
+  "quality": "scanned",
+  "hasGuide": true,
+  "sourceType": "images",
+  "pageCount": 15,
+  "avgOcrConfidence": 0.977,
+  "keyPages": [
+    2,
+    9,
+    10,
+    13,
+    14
+  ],
+  "lowConfidencePages": [],
+  "toc": [
+    {
+      "title": "封面",
+      "page": 1
+    },
+    {
+      "title": "目录",
+      "page": 2
+    },
+    {
+      "title": "一·产品规格与部件名称",
+      "page": 3
+    },
+    {
+      "title": "二·安装说明与孔位尺寸",
+      "page": 5
+    },
+    {
+      "title": "燃气管与电器安装",
+      "page": 8
+    },
+    {
+      "title": "三·使用说明与操作显示器",
+      "page": 9
+    },
+    {
+      "title": "四·故障代码处理",
+      "page": 13
+    },
+    {
+      "title": "五·售后服务",
+      "page": 14
+    }
+  ],
+  "pages": [
+    {
+      "page": 1,
+      "file": "pages/001.webp",
+      "width": 1600,
+      "height": 2320,
+      "sizeBytes": 522588,
+      "sourceHash": "c64a037fa255307254fad2834c4463db"
+    },
+    {
+      "page": 2,
+      "file": "pages/002.webp",
+      "width": 1600,
+      "height": 2295,
+      "sizeBytes": 981120,
+      "sourceHash": "d0e2e294d1b334471610ae7b4c1aeaec"
+    },
+    {
+      "page": 3,
+      "file": "pages/003.webp",
+      "width": 1600,
+      "height": 2346,
+      "sizeBytes": 666710,
+      "sourceHash": "0ba311057924a869f0d848d085cd734e"
+    },
+    {
+      "page": 4,
+      "file": "pages/004.webp",
+      "width": 1600,
+      "height": 2314,
+      "sizeBytes": 639388,
+      "sourceHash": "60304a5632d9316b6fb4ff63972f6161"
+    },
+    {
+      "page": 5,
+      "file": "pages/005.webp",
+      "width": 1600,
+      "height": 2263,
+      "sizeBytes": 775700,
+      "sourceHash": "3c9a668b22bcaf438c0d66977d0f3ca8"
+    },
+    {
+      "page": 6,
+      "file": "pages/006.webp",
+      "width": 1600,
+      "height": 2286,
+      "sizeBytes": 771258,
+      "sourceHash": "64eb662ea67487d8dc5d8bf129dbf358"
+    },
+    {
+      "page": 7,
+      "file": "pages/007.webp",
+      "width": 1600,
+      "height": 2259,
+      "sizeBytes": 1158658,
+      "sourceHash": "0c3d65099fb5ff46a32152d4e88410df"
+    },
+    {
+      "page": 8,
+      "file": "pages/008.webp",
+      "width": 1600,
+      "height": 2291,
+      "sizeBytes": 769608,
+      "sourceHash": "274be713c1c5c89b0a970978c2504bf4"
+    },
+    {
+      "page": 9,
+      "file": "pages/009.webp",
+      "width": 1600,
+      "height": 2393,
+      "sizeBytes": 788082,
+      "sourceHash": "592f3841410393ad5c59c7150671160e"
+    },
+    {
+      "page": 10,
+      "file": "pages/010.webp",
+      "width": 1600,
+      "height": 2555,
+      "sizeBytes": 924604,
+      "sourceHash": "40167fcdc709bfb8bc68c6ba48f29d63"
+    },
+    {
+      "page": 11,
+      "file": "pages/011.webp",
+      "width": 1600,
+      "height": 2276,
+      "sizeBytes": 753404,
+      "sourceHash": "f364f31e50ce0696a6dbd72f37fa459e"
+    },
+    {
+      "page": 12,
+      "file": "pages/012.webp",
+      "width": 1600,
+      "height": 2237,
+      "sizeBytes": 672416,
+      "sourceHash": "65615150cd7f50062f68997a328d98bc"
+    },
+    {
+      "page": 13,
+      "file": "pages/013.webp",
+      "width": 1600,
+      "height": 2253,
+      "sizeBytes": 757402,
+      "sourceHash": "5a84d199b4c3a148b1a69c5d1dcca1bf"
+    },
+    {
+      "page": 14,
+      "file": "pages/014.webp",
+      "width": 1600,
+      "height": 2187,
+      "sizeBytes": 798658,
+      "sourceHash": "cfb181c688b3424431781b2244c5315e"
+    },
+    {
+      "page": 15,
+      "file": "pages/015.webp",
+      "width": 1600,
+      "height": 2304,
+      "sizeBytes": 845666,
+      "sourceHash": "8afb44de32c3301bbe40e7a15cd0ccf4"
+    }
+  ],
+  "updatedAt": "2026-12-19"
+}

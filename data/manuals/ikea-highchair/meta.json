@@ -1,0 +1,28 @@
+{
+  "id": "ikea-highchair",
+  "title": "宜家儿童餐椅安装与使用说明",
+  "brand": "宜家",
+  "category": "儿童餐椅",
+  "models": [
+    "儿童餐椅"
+  ],
+  "quality": "scanned",
+  "hasGuide": false,
+  "sourceType": "images",
+  "pageCount": 1,
+  "avgOcrConfidence": 0.971,
+  "keyPages": [],
+  "lowConfidencePages": [],
+  "toc": [],
+  "pages": [
+    {
+      "page": 1,
+      "file": "pages/001.webp",
+      "width": 1600,
+      "height": 1086,
+      "sizeBytes": 374350,
+      "sourceHash": "15b647326c341c5f62ab36e069687758"
+    }
+  ],
+  "updatedAt": "2026-12-19"
+}

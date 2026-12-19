@@ -1,0 +1,159 @@
+{
+  "id": "bear-stew-pot",
+  "title": "小熊电炖盅使用说明书",
+  "brand": "小熊",
+  "category": "炖盅",
+  "models": [
+    "电炖盅系列"
+  ],
+  "quality": "scanned",
+  "hasGuide": false,
+  "sourceType": "images",
+  "pageCount": 16,
+  "avgOcrConfidence": 0.979,
+  "keyPages": [
+    2,
+    3,
+    4,
+    6,
+    7,
+    8,
+    9,
+    10,
+    14,
+    15
+  ],
+  "lowConfidencePages": [],
+  "toc": [],
+  "pages": [
+    {
+      "page": 1,
+      "file": "pages/001.webp",
+      "width": 1600,
+      "height": 1992,
+      "sizeBytes": 526508,
+      "sourceHash": "f0bab1e671257a0018c8718a511ac402"
+    },
+    {
+      "page": 2,
+      "file": "pages/002.webp",
+      "width": 1600,
+      "height": 2071,
+      "sizeBytes": 744834,
+      "sourceHash": "f9529c25e8a2e9843aeb6e0f2e4e3640"
+    },
+    {
+      "page": 3,
+      "file": "pages/003.webp",
+      "width": 1600,
+      "height": 2095,
+      "sizeBytes": 690240,
+      "sourceHash": "2e958b76764d5b86ac1d54831f7fbd63"
+    },
+    {
+      "page": 4,
+      "file": "pages/004.webp",
+      "width": 1600,
+      "height": 2243,
+      "sizeBytes": 623786,
+      "sourceHash": "228e23bc9d28503b5b9af9525516d124"
+    },
+    {
+      "page": 5,
+      "file": "pages/005.webp",
+      "width": 1600,
+      "height": 1976,
+      "sizeBytes": 622790,
+      "sourceHash": "175422952ac55959829549110f09ad22"
+    },
+    {
+      "page": 6,
+      "file": "pages/006.webp",
+      "width": 1600,
+      "height": 2156,
+      "sizeBytes": 672958,
+      "sourceHash": "25bc1948f090969afa9db9a1bd2568a4"
+    },
+    {
+      "page": 7,
+      "file": "pages/007.webp",
+      "width": 1600,
+      "height": 2108,
+      "sizeBytes": 689334,
+      "sourceHash": "fce6548e7218372b2bbac5dbdc6165ed"
+    },
+    {
+      "page": 8,
+      "file": "pages/008.webp",
+      "width": 1600,
+      "height": 2102,
+      "sizeBytes": 615458,
+      "sourceHash": "ba9e423a830ac5b2ec74cf7b78871eaa"
+    },
+    {
+      "page": 9,
+      "file": "pages/009.webp",
+      "width": 1600,
+      "height": 2029,
+      "sizeBytes": 728926,
+      "sourceHash": "cf283eec1545c867fb35a4b6daeb987e"
+    },
+    {
+      "page": 10,
+      "file": "pages/010.webp",
+      "width": 1600,
+      "height": 2155,
+      "sizeBytes": 710078,
+      "sourceHash": "3de3a2094bfc014a3d7fd5ba618cc6b6"
+    },
+    {
+      "page": 11,
+      "file": "pages/011.webp",
+      "width": 1600,
+      "height": 2003,
+      "sizeBytes": 654456,
+      "sourceHash": "04da331b14018c273d91e4fee53988d4"
+    },
+    {
+      "page": 12,
+      "file": "pages/012.webp",
+      "width": 1600,
+      "height": 1819,
+      "sizeBytes": 572212,
+      "sourceHash": "a246c974c872bd15a14c2568e88d007c"
+    },
+    {
+      "page": 13,
+      "file": "pages/013.webp",
+      "width": 1600,
+      "height": 2056,
+      "sizeBytes": 757532,
+      "sourceHash": "9c05c531881b12fdc81ce924dc344621"
+    },
+    {
+      "page": 14,
+      "file": "pages/014.webp",
+      "width": 1600,
+      "height": 2240,
+      "sizeBytes": 893982,
+      "sourceHash": "79782d59d48c5a2fa68ce7352f8914f3"
+    },
+    {
+      "page": 15,
+      "file": "pages/015.webp",
+      "width": 1600,
+      "height": 2029,
+      "sizeBytes": 672328,
+      "sourceHash": "28d69f9f057256e7c41788c2c9a46cd4"
+    },
+    {
+      "page": 16,
+      "file": "pages/016.webp",
+      "width": 1600,
+      "height": 2062,
+      "sizeBytes": 597132,
+      "sourceHash": "448bb5e94fe548766a63137ea2e23be7"
+    }
+  ],
+  "updatedAt": "2026-12-19"
+}

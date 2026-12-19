@@ -1,0 +1,12 @@
+name = "instructionbook-submit-worker"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+GITHUB_OWNER = "roc-zjp"
+GITHUB_REPO = "InstructionBook"
+GITHUB_BASE_BRANCH = "main"
+ALLOWED_ORIGIN = "*"
+# 如启用 Cloudflare Turnstile 无感防刷，在 Cloudflare Dashboard 配置以下 Secret：
+# - GITHUB_TOKEN (需具备 repo 的 contents:write & pull_requests:write 权限的 Fine-grained PAT)
+# - TURNSTILE_SECRET_KEY (可选，未配置时跳过人机校验)

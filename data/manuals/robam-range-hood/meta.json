@@ -1,0 +1,171 @@
+{
+  "id": "robam-range-hood",
+  "title": "老板吸油烟机使用说明书",
+  "brand": "老板",
+  "category": "吸油烟机",
+  "models": [
+    "吸油烟机系列"
+  ],
+  "quality": "scanned",
+  "hasGuide": false,
+  "sourceType": "images",
+  "pageCount": 18,
+  "avgOcrConfidence": 0.985,
+  "keyPages": [
+    2,
+    3,
+    8,
+    9,
+    13,
+    15
+  ],
+  "lowConfidencePages": [],
+  "toc": [],
+  "pages": [
+    {
+      "page": 1,
+      "file": "pages/001.webp",
+      "width": 1600,
+      "height": 2261,
+      "sizeBytes": 361652,
+      "sourceHash": "dcbeaefda5cc1f0996ce01b2ac7ac595"
+    },
+    {
+      "page": 2,
+      "file": "pages/002.webp",
+      "width": 1600,
+      "height": 2256,
+      "sizeBytes": 621380,
+      "sourceHash": "7e91941ee9ce9e0944992215e6d19dc8"
+    },
+    {
+      "page": 3,
+      "file": "pages/003.webp",
+      "width": 1600,
+      "height": 2259,
+      "sizeBytes": 610228,
+      "sourceHash": "efd40b4f1f5ff475b1a3f6792c5c546e"
+    },
+    {
+      "page": 4,
+      "file": "pages/004.webp",
+      "width": 1600,
+      "height": 2291,
+      "sizeBytes": 281312,
+      "sourceHash": "7507821656afb740dc82fec841d9d803"
+    },
+    {
+      "page": 5,
+      "file": "pages/005.webp",
+      "width": 1600,
+      "height": 2258,
+      "sizeBytes": 252888,
+      "sourceHash": "a144a9e37e6dbdb8a2172194f6d45bcf"
+    },
+    {
+      "page": 6,
+      "file": "pages/006.webp",
+      "width": 1600,
+      "height": 2302,
+      "sizeBytes": 214774,
+      "sourceHash": "695553d0c933f534b7c3dbb89882e0b6"
+    },
+    {
+      "page": 7,
+      "file": "pages/007.webp",
+      "width": 1600,
+      "height": 2167,
+      "sizeBytes": 324794,
+      "sourceHash": "2569fc9047ed9ac2ed1df7007a1fda6f"
+    },
+    {
+      "page": 8,
+      "file": "pages/008.webp",
+      "width": 1600,
+      "height": 2233,
+      "sizeBytes": 253246,
+      "sourceHash": "2c1f9446f0531a0917ab63857c519442"
+    },
+    {
+      "page": 9,
+      "file": "pages/009.webp",
+      "width": 1600,
+      "height": 2132,
+      "sizeBytes": 236442,
+      "sourceHash": "b927b69bec3488977037e3b9c88d4082"
+    },
+    {
+      "page": 10,
+      "file": "pages/010.webp",
+      "width": 1600,
+      "height": 2268,
+      "sizeBytes": 272822,
+      "sourceHash": "1c636f5a7d9c0b876761f2fbcaa139ee"
+    },
+    {
+      "page": 11,
+      "file": "pages/011.webp",
+      "width": 1600,
+      "height": 2034,
+      "sizeBytes": 221876,
+      "sourceHash": "1e303216d8dc6c3e23f542de90266d20"
+    },
+    {
+      "page": 12,
+      "file": "pages/012.webp",
+      "width": 1600,
+      "height": 2232,
+      "sizeBytes": 245506,
+      "sourceHash": "85e1721b2544dd5cf60505133adb50c8"
+    },
+    {
+      "page": 13,
+      "file": "pages/013.webp",
+      "width": 1600,
+      "height": 2210,
+      "sizeBytes": 236046,
+      "sourceHash": "30f445788dd4520de5ab807b8acd4765"
+    },
+    {
+      "page": 14,
+      "file": "pages/014.webp",
+      "width": 1600,
+      "height": 2115,
+      "sizeBytes": 234304,
+      "sourceHash": "e91c2e677bb67072b4404e11a6715bce"
+    },
+    {
+      "page": 15,
+      "file": "pages/015.webp",
+      "width": 1600,
+      "height": 2330,
+      "sizeBytes": 303002,
+      "sourceHash": "fccdb8bb64b9d1061577b0db3d2559af"
+    },
+    {
+      "page": 16,
+      "file": "pages/016.webp",
+      "width": 1600,
+      "height": 2191,
+      "sizeBytes": 344092,
+      "sourceHash": "8341802bf39f00e935055a623786c213"
+    },
+    {
+      "page": 17,
+      "file": "pages/017.webp",
+      "width": 1600,
+      "height": 2375,
+      "sizeBytes": 241288,
+      "sourceHash": "8415272bf5cca77ade1d101b7cd911c4"
+    },
+    {
+      "page": 18,
+      "file": "pages/018.webp",
+      "width": 1600,
+      "height": 2233,
+      "sizeBytes": 206320,
+      "sourceHash": "c6a4a432601d2bf3073e43d3402e1bf8"
+    }
+  ],
+  "updatedAt": "2026-12-19"
+}

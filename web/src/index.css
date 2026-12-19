@@ -1,0 +1,58 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* 精编速查版 guide.md 移动端友好排版 */
+.guide-prose {
+  @apply text-slate-800 leading-relaxed space-y-4 text-[15px];
+}
+.guide-prose h1 {
+  @apply text-xl font-bold text-slate-900 pb-2 border-b border-slate-200;
+}
+.guide-prose h2 {
+  @apply text-lg font-bold text-teal-800 pt-3 flex items-center gap-2;
+}
+.guide-prose h3 {
+  @apply text-base font-semibold text-slate-900 pt-2;
+}
+.guide-prose ul,
+.guide-prose ol {
+  @apply pl-5 space-y-1.5;
+}
+.guide-prose ul {
+  @apply list-disc;
+}
+.guide-prose ol {
+  @apply list-decimal;
+}
+.guide-prose blockquote {
+  @apply border-l-4 border-amber-400 bg-amber-50/80 px-3.5 py-2.5 rounded-r-lg text-amber-950 text-sm;
+}
+.guide-prose code {
+  @apply bg-slate-100 text-teal-800 px-1.5 py-0.5 rounded font-mono text-[13px] font-semibold;
+}
+.guide-prose table {
+  @apply w-full border-collapse text-sm rounded-xl overflow-hidden shadow-sm ring-1 ring-slate-200;
+}
+.guide-prose thead {
+  @apply bg-teal-50 text-teal-950;
+}
+.guide-prose th {
+  @apply text-left px-3 py-2.5 font-semibold border-b border-teal-100;
+}
+.guide-prose td {
+  @apply px-3 py-2.5 border-b border-slate-100 align-top;
+}
+.guide-prose tbody tr:nth-child(even) {
+  @apply bg-slate-50/70;
+}
+.guide-prose strong {
+  @apply font-semibold text-slate-900;
+}

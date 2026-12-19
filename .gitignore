@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Node / Web
+web/node_modules/
+web/dist/
+web/public/data/
+
+# CI temporary report
+pr-quality-report.md
+
+# OS
+.DS_Store

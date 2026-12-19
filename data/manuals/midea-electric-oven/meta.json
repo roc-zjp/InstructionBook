@@ -1,0 +1,88 @@
+{
+  "id": "midea-electric-oven",
+  "title": "美的电烤箱使用说明书",
+  "brand": "美的",
+  "category": "电烤箱",
+  "models": [
+    "电烤箱系列"
+  ],
+  "quality": "scanned",
+  "hasGuide": false,
+  "sourceType": "images",
+  "pageCount": 8,
+  "avgOcrConfidence": 0.984,
+  "keyPages": [
+    4,
+    6,
+    7
+  ],
+  "lowConfidencePages": [],
+  "toc": [],
+  "pages": [
+    {
+      "page": 1,
+      "file": "pages/001.webp",
+      "width": 1600,
+      "height": 2312,
+      "sizeBytes": 1610588,
+      "sourceHash": "9de893d0c2c19911258042565b0fe38e"
+    },
+    {
+      "page": 2,
+      "file": "pages/002.webp",
+      "width": 1600,
+      "height": 2400,
+      "sizeBytes": 789976,
+      "sourceHash": "9b60c9ef5b5533cde4f732fd5b4be636"
+    },
+    {
+      "page": 3,
+      "file": "pages/003.webp",
+      "width": 1600,
+      "height": 2369,
+      "sizeBytes": 851116,
+      "sourceHash": "3eff389552d4188bdda5f579d2cdb0e1"
+    },
+    {
+      "page": 4,
+      "file": "pages/004.webp",
+      "width": 1600,
+      "height": 2455,
+      "sizeBytes": 952898,
+      "sourceHash": "19ecae326eb6a932331651ffdb5727d6"
+    },
+    {
+      "page": 5,
+      "file": "pages/005.webp",
+      "width": 1600,
+      "height": 2355,
+      "sizeBytes": 930322,
+      "sourceHash": "b4aea8c22f4c00f9837f061e876ff87e"
+    },
+    {
+      "page": 6,
+      "file": "pages/006.webp",
+      "width": 1600,
+      "height": 2371,
+      "sizeBytes": 853676,
+      "sourceHash": "7dce9d4d0a038ff3328bd098b15cf422"
+    },
+    {
+      "page": 7,
+      "file": "pages/007.webp",
+      "width": 1600,
+      "height": 2420,
+      "sizeBytes": 854920,
+      "sourceHash": "b88b6dab62e926470a46529a01bbb66c"
+    },
+    {
+      "page": 8,
+      "file": "pages/008.webp",
+      "width": 1600,
+      "height": 2311,
+      "sizeBytes": 786862,
+      "sourceHash": "6ef88bf4816a14bcd68401df5195a8d1"
+    }
+  ],
+  "updatedAt": "2026-12-19"
+}
