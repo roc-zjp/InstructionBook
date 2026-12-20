@@ -1,7 +1,7 @@
 # InstructionBook · UI 架构与设计规范（UI Spec）
 
-> **设计基准**：Stitch V2（`DESIGN_V2`）项目 `projects/14100902445800757128`
-> **视觉定位**：`Living Appliance Archive`（Dieter Rams / Braun 工业克制 × Teenage Engineering 精密铭牌 × 暖调纸本档案馆）
+> **设计基准**：Stitch V2（`DESIGN_V2`）项目 `projects/14100902445800757128`（瑞士纸本目录版）
+> **视觉定位**：`Swiss Editorial Archive`（无框纸本排版 × `1px` 细线分割 × `Noto Serif SC` 衬线标题 × `IBM Plex Mono` 精密等宽编号）
 
 ---
 
@@ -9,16 +9,15 @@
 
 | 令牌 | 色值 | 用途 |
 | :--- | :--- | :--- |
-| `canvas` | `#F5F3EE` | 暖石纸全局底色 |
-| `surface` | `#FFFFFF` | 象牙白纸面卡片 |
-| `outline` | `#E5E1D8` | `1px` 暖灰发丝边框（克制使用阴影） |
-| `on-surface` | `#141413` | 主墨色文字（高对比度，暗光可读） |
-| `on-surface-muted` | `#6B675F` | 次要说明文字 |
-| `signal-vermilion` | `#D9481F` | 信号朱红：仅用于故障码、激活圆点、关键 CTA |
-| `engineering-blue` | `#1E3A5F` / `#EDF1F5` | 工程蓝灰：OCR 置信度、精编核验、参数徽章 |
-| `terminal-charcoal` | `#181817` | 深炭黑反差块：诊断终端、贴纸铭牌预览、流水线卡 |
+| `canvas` | `#F6F3EC` | 暖纸本全局底色 |
+| `surface-low` | `#EFECE3` | 纸本浅灰底纹 |
+| `surface` | `#FFFFFF` | 弹窗与表单纯白纸面 |
+| `line` / `line-strong` | `#D8D2C5` / `#161513` | `1px` 暖灰细线与报头墨黑分割线（无框排版，极度克制阴影） |
+| `ink` / `ink-muted` | `#161513` / `#5E5A52` | 主墨色与次级文字（高对比度，暗光可读） |
+| `vermilion` | `#C83E1B` / `#F5E4DE` | 朱红点睛：仅用于激活下划线、命中型号、已精编标识、关键 CTA |
+| `blueprint` | `#1C3B5E` / `#EAF0F5` | 钴蓝工程色：OCR 置信度、原页标注 |
 
-**字体三角色**：`Space Grotesk`（几何展示标题）+ `Noto Sans SC`（中文正文）+ `JetBrains Mono`（`NO.001`、`JSQ26-S9`、`E15`、`P.13/15`）。
+**字体三角色**：`Noto Serif SC`（衬线展示标题与册目标题）+ `Noto Sans SC`（中文正文）+ `IBM Plex Mono`（`01`、`JSQ30-16R9`、`E15`、`P.13`）。
 
 ---
 

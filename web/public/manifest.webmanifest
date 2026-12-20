@@ -1,11 +1,11 @@
 {
-  "name": "InstructionBook · 家庭器物档案",
+  "name": "InstructionBook · 家庭器物说明书档案馆",
   "short_name": "器物档案",
-  "description": "免费开源、零广告的家庭电器与工具使用说明书大全。",
+  "description": "免费开源、零广告的家庭电器与工具使用说明书档案馆。",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#F5F3EE",
-  "theme_color": "#141413",
+  "background_color": "#F6F3EC",
+  "theme_color": "#161513",
   "icons": [
     {
       "src": "./icon.svg",

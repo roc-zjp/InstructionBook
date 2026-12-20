@@ -433,55 +433,58 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
 
   return (
     <div className="min-h-screen flex flex-col bg-canvas">
-      {/* 极窄吸顶导轨 (52px) */}
-      <header className="sticky top-0 z-30 h-[52px] bg-surface/95 backdrop-blur border-b border-line">
-        <div className="max-w-[1440px] mx-auto px-3 sm:px-6 h-full flex items-center justify-between gap-2">
+      {/* 瑞士纸本极简吸顶报头 (54px) */}
+      <header className="sticky top-0 z-30 bg-canvas/95 backdrop-blur border-b border-line-strong">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 h-[54px] flex items-center justify-between gap-3">
           {/* 左：返回 + 面包屑 */}
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-baseline gap-2.5 min-w-0">
             <button
               type="button"
               onClick={onBack}
-              className="inline-flex items-center gap-1 px-2 py-1.5 text-xs font-medium text-ink hover:bg-surface-high transition shrink-0"
+              className="inline-flex items-center gap-1 text-[13px] text-ink-muted hover:text-ink transition-colors shrink-0"
             >
-              <ArrowLeft className="w-4 h-4" />
-              <span className="hidden sm:inline">返回</span>
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">返回目录</span>
             </button>
-            <span className="text-line-strong hidden sm:inline">/</span>
-            <div className="min-w-0 hidden sm:flex items-center gap-1.5 text-xs">
-              <span className="font-mono text-ink-muted shrink-0">{meta.brand}</span>
-              <span className="text-line-strong">/</span>
-              <span className="font-medium text-ink truncate max-w-[260px] lg:max-w-[360px]">
-                {meta.title}
+            <span className="text-line hidden sm:inline">|</span>
+            <div className="min-w-0 hidden sm:flex items-baseline gap-2">
+              <span className="font-serif text-[15px] font-bold text-ink truncate max-w-[260px] lg:max-w-[340px]">
+                {meta.brand} · {meta.category}
               </span>
+              {selectedModel && (
+                <span className="font-mono text-[11px] text-vermilion shrink-0 tabular-nums">
+                  {selectedModel}
+                </span>
+              )}
             </div>
-            <span className="sm:hidden text-xs font-semibold text-ink truncate max-w-[140px]">
+            <span className="sm:hidden font-serif text-[14px] font-bold text-ink truncate max-w-[140px]">
               {meta.brand} · {meta.category}
             </span>
           </div>
 
-          {/* 中：分段切换器 */}
-          <div className="inline-flex bg-surface-high p-0.5 border border-line shrink-0">
+          {/* 中：无框下划线阅读模式切换 */}
+          <div className="inline-flex items-baseline gap-4 sm:gap-7 shrink-0 text-[13px]">
             {meta.hasGuide && (
               <button
                 type="button"
                 onClick={() => setMode("guide")}
-                className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium transition ${
+                className={`inline-flex items-center gap-1 pb-0.5 transition-colors ${
                   mode === "guide"
-                    ? "bg-surface text-ink border border-line shadow-sm"
+                    ? "text-ink font-medium border-b border-vermilion"
                     : "text-ink-muted hover:text-ink"
                 }`}
               >
                 <Sparkles className="w-3 h-3 text-vermilion" />
-                <span>精编</span>
+                <span>精编手册</span>
               </button>
             )}
             {meta.hasGuide && (
               <button
                 type="button"
                 onClick={() => setMode("split")}
-                className={`hidden xl:inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium transition ${
+                className={`hidden xl:inline-flex items-center gap-1 pb-0.5 transition-colors ${
                   mode === "split"
-                    ? "bg-surface text-ink border border-line shadow-sm"
+                    ? "text-ink font-medium border-b border-vermilion"
                     : "text-ink-muted hover:text-ink"
                 }`}
               >
@@ -492,51 +495,53 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             <button
               type="button"
               onClick={() => setMode("scan")}
-              className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium transition ${
+              className={`inline-flex items-center gap-1 pb-0.5 transition-colors ${
                 mode === "scan"
-                  ? "bg-surface text-ink border border-line shadow-sm"
+                  ? "text-ink font-medium border-b border-vermilion"
                   : "text-ink-muted hover:text-ink"
               }`}
             >
               <FileImage className="w-3 h-3" />
-              <span className="font-mono tabular-nums">{meta.pageCount}P</span>
+              <span>纯扫描件</span>
+              <span className="font-mono text-[11px] opacity-70 tabular-nums">({meta.pageCount})</span>
             </button>
           </div>
 
-          {/* 右：紧凑动作组 */}
-          <div className="flex items-center gap-1.5 shrink-0">
+          {/* 右：克制文字动作组 */}
+          <div className="flex items-center gap-3 sm:gap-4 shrink-0 text-[13px]">
             <button
               type="button"
               onClick={() => setShowMobileToc(true)}
               aria-label="目录"
-              className="lg:hidden p-1.5 border border-line bg-surface text-ink hover:border-ink transition"
+              className="lg:hidden p-1 text-ink-muted hover:text-ink transition-colors"
             >
               <List className="w-4 h-4" />
             </button>
             <button
               type="button"
               onClick={openQrModal}
-              title="贴纸二维码"
-              className="p-1.5 border border-line bg-surface text-ink hover:border-ink transition"
+              title="生成电器背面贴纸二维码"
+              className="inline-flex items-center gap-1 text-ink-muted hover:text-ink transition-colors"
             >
               <QrCode className="w-4 h-4" />
+              <span className="hidden md:inline">贴纸</span>
             </button>
             <button
               type="button"
               onClick={() => openEditModal(mode === "scan" ? "ocr.md" : "guide.md")}
               title="纠错或完善精编版"
               aria-label="纠错"
-              className="hidden sm:inline-flex p-1.5 text-ink-muted hover:text-ink border border-transparent hover:border-line transition"
+              className="hidden sm:inline-flex p-1 text-ink-muted hover:text-ink transition-colors"
             >
-              <Edit3 className="w-4 h-4" />
+              <Edit3 className="w-3.5 h-3.5" />
             </button>
             <button
               type="button"
               onClick={() => setShowAiModal(true)}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 bg-vermilion hover:bg-vermilion-ink text-white text-xs font-medium transition"
+              className="hidden sm:inline-flex items-center gap-1 text-vermilion font-medium hover:underline underline-offset-4 transition-colors"
             >
               <Bot className="w-3.5 h-3.5" />
-              <span>问 AI</span>
+              <span>{selectedModel ? `问 AI (${selectedModel})` : "打包问 AI"} →</span>
             </button>
           </div>
         </div>
@@ -551,17 +556,17 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
         )}
       </header>
 
-      {/* 移动端：深炭黑铭牌头 + 快速锚点 */}
-      <div className="lg:hidden bg-terminal text-white px-4 py-4 border-b border-terminal-border">
-        <div className="flex items-center justify-between gap-2 mb-1.5">
-          <span className="font-mono text-[10px] text-terminal-muted uppercase tracking-wider">
+      {/* 移动端：纸本细线型号条 + 章节锚点 */}
+      <div className="lg:hidden bg-canvas px-4 py-4 border-b border-line">
+        <div className="flex items-baseline justify-between gap-2 mb-1">
+          <span className="font-mono text-[11px] text-ink-muted">
             {meta.brand} · {meta.category}
           </span>
-          <span className="font-mono text-[10px] px-1.5 py-0.5 bg-terminal-surface border border-terminal-border text-emerald-300 tabular-nums">
+          <span className="font-mono text-[11px] text-blueprint tabular-nums">
             OCR {confidencePct}%
           </span>
         </div>
-        <h1 className="text-[15px] font-semibold leading-snug">{meta.title}</h1>
+        <h1 className="font-serif text-[17px] font-bold leading-snug text-ink">{meta.title}</h1>
         {meta.models.length > 0 && (
           <div className="mt-2.5 flex gap-1.5 overflow-x-auto no-scrollbar">
             {meta.models.map((m) => {
@@ -571,10 +576,10 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                   key={m}
                   type="button"
                   onClick={() => selectModel(m)}
-                  className={`shrink-0 font-mono text-[10px] px-2 py-0.5 border tabular-nums transition ${
+                  className={`shrink-0 font-mono text-[10.5px] px-2 py-0.5 border tabular-nums transition-colors ${
                     active
-                      ? "bg-vermilion border-vermilion text-white font-semibold"
-                      : "bg-terminal-surface border-terminal-border text-white/85 hover:border-white/50"
+                      ? "bg-vermilion-tint border-vermilion text-vermilion font-medium"
+                      : "border-line text-ink-muted hover:border-ink hover:text-ink"
                   }`}
                 >
                   {active ? `✓ ${m}` : m}
@@ -583,10 +588,11 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             })}
           </div>
         )}
-        {(meta.keyPages.length > 0 || (mode === "guide" && guideSections.length > 0)) && (
-          <div className="mt-3 flex gap-1.5 overflow-x-auto no-scrollbar">
-            {mode === "guide" &&
-              guideSections.map((sec) => (
+        {mode === "guide" && guideSections.length > 0 && (
+          <div className="mt-3 flex gap-5 overflow-x-auto no-scrollbar text-[12.5px] pt-2 border-t border-line">
+            {guideSections.map((sec) => {
+              const active = activeGuideId === sec.id;
+              return (
                 <button
                   key={sec.id}
                   type="button"
@@ -595,32 +601,24 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                       .getElementById(sec.id)
                       ?.scrollIntoView({ behavior: "smooth", block: "start" })
                   }
-                  className="shrink-0 text-[11px] px-2.5 py-1 bg-terminal-surface border border-terminal-border text-white/90 hover:border-vermilion-bright"
+                  className={`shrink-0 pb-0.5 transition-colors ${
+                    active
+                      ? "text-ink font-medium border-b border-vermilion"
+                      : "text-ink-muted hover:text-ink"
+                  }`}
                 >
                   {sec.title}
                 </button>
-              ))}
-            {meta.keyPages.slice(0, 5).map((kp) => (
-              <button
-                key={kp}
-                type="button"
-                onClick={() => {
-                  setMode("scan");
-                  setPage(kp);
-                }}
-                className="shrink-0 font-mono text-[10px] px-2.5 py-1 bg-vermilion text-white tabular-nums"
-              >
-                P.{String(kp).padStart(2, "0")} 关键页
-              </button>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
 
-      {/* 主体：桌面三栏 Studio 布局 */}
-      <div className="flex-1 max-w-[1440px] w-full mx-auto flex items-start pb-24 lg:pb-12">
-        {/* 左侧目录导轨 (桌面固定 260px，精简不堆叠 + 随右侧滚动联动) */}
-        <aside className="hidden lg:flex lg:flex-col w-[260px] shrink-0 sticky top-[52px] h-[calc(100vh-52px)] overflow-y-auto border-r border-line bg-surface-low p-5 gap-5">
+      {/* 主体：瑞士纸本无框跨页布局 */}
+      <div className="flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 lg:px-10 flex items-start pb-24 lg:pb-14">
+        {/* 左侧目录导轨 (桌面固定 260px，无框细线) */}
+        <aside className="hidden lg:flex lg:flex-col w-[260px] shrink-0 sticky top-[56px] h-[calc(100vh-56px)] overflow-y-auto border-r border-line pr-6 py-7 gap-6">
           {/* 顶部精简档案头 */}
           <div className="space-y-2.5 pb-4 border-b border-line">
             <div className="flex items-center justify-between font-mono text-[10px] text-ink-muted tabular-nums">
@@ -833,18 +831,14 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
 
         {/* 中央主阅读舞台 + 可选右侧原图对照 */}
         <div
-          className={`flex-1 min-w-0 p-3 sm:p-6 ${
-            mode === "split" ? "grid grid-cols-1 xl:grid-cols-2 gap-5" : ""
+          className={`flex-1 min-w-0 py-6 lg:py-8 lg:pl-10 ${
+            mode === "split" ? "grid grid-cols-1 xl:grid-cols-2 gap-8" : ""
           }`}
         >
-          {/* 精编手册纸面 */}
+          {/* 精编手册纸面（瑞士纸本无框排印） */}
           {(mode === "guide" || mode === "split") && meta.hasGuide && (
-            <article
-              className={`bg-surface border border-line p-5 sm:p-8 lg:p-10 ${
-                mode === "guide" ? "max-w-3xl mx-auto" : ""
-              }`}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-line">
+            <article className={mode === "guide" ? "max-w-[760px] mx-auto" : "min-w-0"}>
+              <div className="flex flex-wrap items-baseline justify-between gap-2 pb-4 mb-6 border-b border-line">
                 <div className="inline-flex items-center gap-1.5 font-mono text-[11px] text-ink-muted">
                   <Sparkles className="w-3 h-3 text-vermilion" />
                   <span>精编图文版 · 保留完整章节与原页标注</span>
@@ -861,7 +855,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                       setMode("scan");
                     }
                   }}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-surface-low text-ink border border-line text-xs font-medium hover:border-ink transition"
+                  className="inline-flex items-center gap-1.5 text-xs text-ink hover:text-vermilion underline underline-offset-4 transition-colors"
                 >
                   <FileImage className="w-3.5 h-3.5" />
                   {mode === "split" ? "收起原图" : "对照原图"}
@@ -1088,10 +1082,10 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
           <button
             type="button"
             onClick={() => setShowAiModal(true)}
-            className="flex-[1.35] h-11 bg-vermilion text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+            className="flex-[1.35] h-11 bg-vermilion text-white text-xs font-medium inline-flex items-center justify-center gap-1.5"
           >
             <Bot className="w-4 h-4" />
-            <span>一键问 AI</span>
+            <span>{selectedModel ? `问 AI (${selectedModel})` : "一键问 AI"}</span>
           </button>
           <button
             type="button"

@@ -353,25 +353,25 @@ export const UploadView: React.FC<UploadViewProps> = ({ index, workerUrl, onBack
   const step2Done = files.length > 0;
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-8">
-      {/* 头部与 3 步编号导轨 */}
+    <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-10">
+      {/* 瑞士纸本报头与 3 步编号导轨 */}
       <div className="pb-6 border-b border-line flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 text-xs text-ink-muted hover:text-ink mb-3 transition"
+            className="inline-flex items-center gap-1.5 text-xs text-ink-muted hover:text-ink mb-3 transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            返回档案架
+            返回目录索引
           </button>
-          <p className="font-mono text-[10px] tracking-[0.08em] uppercase text-vermilion mb-1.5">
-            CONTRIBUTION WORKBENCH · NO LOGIN REQUIRED
+          <p className="font-mono text-[11px] tracking-[0.06em] uppercase text-vermilion mb-1.5">
+            NO LOGIN REQUIRED · WEBP + EXIF STRIPPED
           </p>
-          <h1 className="font-display font-bold text-2xl sm:text-3xl tracking-tight text-ink">
+          <h1 className="font-serif font-bold text-2xl sm:text-[32px] tracking-tight text-ink">
             贡献一本新档案
           </h1>
-          <p className="text-sm text-ink-muted mt-1.5 max-w-xl">
+          <p className="text-[14px] text-ink-muted mt-2 max-w-xl leading-relaxed">
             拆箱组装完别急着扔。上传照片或官网 PDF，浏览器本地先压缩去 EXIF 隐私，审核通过后永久开源共享。
           </p>
         </div>

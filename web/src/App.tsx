@@ -84,92 +84,96 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-canvas text-ink">
-      {/* 极简 60px 顶部单行导航（阅读器拥有独立的紧凑顶栏，避免双层堆叠） */}
+      {/* 瑞士纸本无框报头导航（阅读器拥有独立报头，避免双层堆叠） */}
       {!isReader && (
-        <header className="sticky top-0 z-30 h-[60px] bg-canvas/90 backdrop-blur border-b border-line">
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-full flex items-center justify-between gap-4">
-            {/* 品牌标识 */}
-            <button
-              type="button"
-              onClick={() => navigate("/")}
-              className="flex items-center gap-2.5 shrink-0 group"
-            >
-              <span className="w-3 h-3 bg-vermilion inline-block shrink-0 transition-transform group-hover:scale-110" />
-              <span className="font-display font-bold tracking-tight text-[17px] text-ink">
-                InstructionBook
-              </span>
-              <span className="hidden sm:inline text-xs text-ink-muted font-normal border-l border-line pl-2.5">
-                器物档案
-              </span>
-            </button>
-
-            {/* 桌面端轻导航锚点（移除与 ⌘K 检索重复的故障码一级入口） */}
-            <nav className="hidden lg:flex items-center gap-7 text-sm shrink-0">
+        <header className="sticky top-0 z-30 bg-canvas/95 backdrop-blur">
+          <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10">
+            <div className="border-b border-line-strong py-4 sm:py-5 flex items-baseline justify-between gap-4">
+              {/* 左侧报头标识 */}
               <button
                 type="button"
                 onClick={() => navigate("/")}
-                className={`flex items-center gap-1.5 whitespace-nowrap transition ${
-                  route.name === "home" ? "text-ink font-semibold" : "text-ink-muted hover:text-ink"
-                }`}
+                className="flex items-baseline gap-3 sm:gap-5 shrink-0 text-left group"
               >
-                {route.name === "home" && <span className="w-1.5 h-1.5 rounded-full bg-vermilion" />}
-                档案架
+                <span className="font-serif text-[20px] sm:text-[22px] font-bold tracking-tight text-ink group-hover:text-vermilion transition-colors">
+                  InstructionBook
+                </span>
+                <span className="hidden sm:inline text-[13px] text-ink-muted font-normal">
+                  家庭器物说明书档案馆
+                </span>
               </button>
-              <button
-                type="button"
-                onClick={() => navigate("/upload")}
-                className={`flex items-center gap-1.5 whitespace-nowrap transition ${
-                  route.name === "upload" ? "text-ink font-semibold" : "text-ink-muted hover:text-ink"
-                }`}
-              >
-                {route.name === "upload" && <span className="w-1.5 h-1.5 rounded-full bg-vermilion" />}
-                开源贡献
-              </button>
-            </nav>
 
-            {/* 右侧快捷动作 */}
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={focusHomeSearch}
-                className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 border border-line bg-surface hover:border-line-strong text-xs text-ink-muted whitespace-nowrap transition"
-                title="快捷搜索 (⌘K)"
-              >
-                <Search className="w-3.5 h-3.5" />
-                <span>检索</span>
-                <kbd className="font-mono text-[10px] px-1 py-0.5 bg-surface-low border border-line text-ink-muted">
-                  ⌘K
-                </kbd>
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate("/upload")}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-ink text-white hover:bg-terminal text-xs font-medium whitespace-nowrap transition"
-              >
-                <Upload className="w-3.5 h-3.5" />
-                <span>贡献档案</span>
-              </button>
-              <a
-                href="https://github.com/roc-zjp/InstructionBook"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="GitHub 仓库"
-                className="p-2 text-ink-muted hover:text-ink border border-transparent hover:border-line transition"
-              >
-                <Github className="w-4 h-4" />
-              </a>
+              {/* 桌面端极简导航（2 个真实一级入口） */}
+              <nav aria-label="主导航" className="hidden lg:flex items-center gap-9 text-[14px] shrink-0">
+                <button
+                  type="button"
+                  onClick={() => navigate("/")}
+                  className={`whitespace-nowrap pb-0.5 transition-colors ${
+                    route.name === "home"
+                      ? "text-ink font-medium border-b border-vermilion"
+                      : "text-ink-muted hover:text-ink"
+                  }`}
+                >
+                  目录索引
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate("/upload")}
+                  className={`whitespace-nowrap pb-0.5 transition-colors ${
+                    route.name === "upload"
+                      ? "text-ink font-medium border-b border-vermilion"
+                      : "text-ink-muted hover:text-ink"
+                  }`}
+                >
+                  贡献档案
+                </button>
+              </nav>
+
+              {/* 右侧统计与上传 */}
+              <div className="flex items-baseline gap-4 sm:gap-6 text-[13px] shrink-0">
+                {index && (
+                  <span className="hidden md:inline font-mono text-[12px] text-ink-subtle tabular-nums">
+                    共收录 {String(index.manualCount).padStart(2, "0")} 册
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={focusHomeSearch}
+                  title="快捷搜索 (⌘K)"
+                  className="hidden sm:inline-flex items-center gap-1.5 text-ink-muted hover:text-ink transition-colors whitespace-nowrap"
+                >
+                  <Search className="w-3.5 h-3.5" />
+                  <kbd className="font-mono text-[11px] text-ink-subtle">⌘K</kbd>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate("/upload")}
+                  className="text-vermilion font-medium hover:underline underline-offset-4 whitespace-nowrap transition-colors"
+                >
+                  ＋ 上传手册
+                </button>
+                <a
+                  href="https://github.com/roc-zjp/InstructionBook"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="GitHub 仓库"
+                  className="text-ink-muted hover:text-ink transition-colors self-center"
+                >
+                  <Github className="w-4 h-4" />
+                </a>
+              </div>
             </div>
           </div>
         </header>
       )}
 
       {/* 主内容 */}
-      <main className={`flex-1 ${!isReader ? "pb-20 md:pb-0" : ""}`}>
+      <main className={`flex-1 ${!isReader ? "pb-24 md:pb-0" : ""}`}>
         {error ? (
           <div className="max-w-xl mx-auto px-4 py-20 text-center">
-            <div className="inline-block bg-surface border border-line p-8">
+            <div className="border-t border-b border-line-strong py-8">
               <p className="font-mono text-xs text-vermilion mb-2">INDEX_LOAD_ERROR</p>
-              <p className="text-ink font-semibold">{error}</p>
+              <p className="font-serif text-lg text-ink font-bold">{error}</p>
               <p className="text-xs text-ink-muted mt-2">
                 请先运行数据索引构建脚本并同步 `web/public/data/` 目录。
               </p>
@@ -177,8 +181,8 @@ export default function App() {
           </div>
         ) : !index ? (
           <div className="max-w-xl mx-auto px-4 py-24 text-center">
-            <div className="inline-flex items-center gap-2.5 text-ink-muted text-sm font-mono">
-              <span className="w-2 h-2 bg-vermilion animate-pulse" />
+            <div className="inline-flex items-center gap-2.5 text-ink-muted text-xs font-mono">
+              <span className="w-1.5 h-1.5 rounded-full bg-vermilion animate-pulse" />
               LOADING ARCHIVE INDEX...
             </div>
           </div>
@@ -209,32 +213,32 @@ export default function App() {
         )}
       </main>
 
-      {/* 桌面端简洁页脚 */}
+      {/* 桌面端纸本版记页脚 */}
       {!isReader && (
-        <footer className="hidden md:block border-t border-line bg-surface-low py-6">
-          <div className="max-w-[1440px] mx-auto px-6 lg:px-10 flex items-center justify-between text-xs text-ink-muted">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 bg-vermilion inline-block" />
-              <span className="font-mono text-ink">InstructionBook</span>
-              <span>· 免费开源 · 永久零广告零商业化 · 欢迎共同维护</span>
+        <footer className="hidden md:block">
+          <div className="max-w-[1360px] mx-auto px-6 lg:px-10 py-8">
+            <div className="border-t border-line pt-6 flex items-baseline justify-between text-[12px] text-ink-muted">
+              <span>
+                纯静态开源归档 · 零广告零商业化 · 漂白去噪 WebP 与纯文本保存 · 不保留拍照 EXIF
+              </span>
+              <span className="font-mono text-ink-subtle">MIT LICENSE · $0/MO</span>
             </div>
-            <span className="font-mono tabular-nums">STATIC PWA · $0/MO</span>
           </div>
         </footer>
       )}
 
-      {/* 移动端底部悬浮 Tab 栏（符合 iOS 安全区，不伪造原生扫码功能） */}
+      {/* 移动端底部 3 Tab 纸本导航（安全区适配） */}
       {!isReader && (
         <nav
           aria-label="移动端主导航"
-          className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-surface/95 backdrop-blur border-t border-line pb-safe"
+          className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-canvas/95 backdrop-blur border-t border-line-strong pb-safe"
         >
           <div className="grid grid-cols-3 h-14 max-w-md mx-auto">
             <button
               type="button"
               onClick={() => navigate("/")}
-              className={`flex flex-col items-center justify-center gap-0.5 text-[11px] transition ${
-                route.name === "home" ? "text-ink font-semibold" : "text-ink-muted"
+              className={`flex flex-col items-center justify-center gap-0.5 text-[11px] transition-colors ${
+                route.name === "home" ? "text-vermilion font-medium" : "text-ink-muted"
               }`}
             >
               <Home className="w-4 h-4" />
@@ -246,7 +250,7 @@ export default function App() {
               className="flex flex-col items-center justify-center -mt-3"
               aria-label="搜型号"
             >
-              <span className="w-11 h-11 bg-vermilion text-white flex items-center justify-center border border-vermilion-ink shadow-sm">
+              <span className="w-11 h-11 rounded-full bg-ink text-canvas flex items-center justify-center border-2 border-canvas shadow-sm">
                 <Search className="w-4 h-4" />
               </span>
               <span className="text-[10px] font-medium text-ink mt-0.5">搜型号</span>
@@ -254,8 +258,8 @@ export default function App() {
             <button
               type="button"
               onClick={() => navigate("/upload")}
-              className={`flex flex-col items-center justify-center gap-0.5 text-[11px] transition ${
-                route.name === "upload" ? "text-ink font-semibold" : "text-ink-muted"
+              className={`flex flex-col items-center justify-center gap-0.5 text-[11px] transition-colors ${
+                route.name === "upload" ? "text-vermilion font-medium" : "text-ink-muted"
               }`}
             >
               <Upload className="w-4 h-4" />
