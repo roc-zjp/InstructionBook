@@ -8,7 +8,7 @@ import { UploadView } from "./components/UploadView";
 type Route =
   | { name: "home"; focusSearch?: boolean; initialQuery?: string }
   | { name: "upload" }
-  | { name: "manual"; id: string; page?: number };
+  | { name: "manual"; id: string; page?: number; model?: string };
 
 const WORKER_URL = import.meta.env.VITE_WORKER_URL as string | undefined;
 
@@ -20,7 +20,8 @@ function parseHash(): Route {
     const id = decodeURIComponent(match[1]);
     const params = new URLSearchParams(match[2] || "");
     const p = params.get("p");
-    return { name: "manual", id, page: p ? parseInt(p, 10) : undefined };
+    const m = params.get("m") || undefined;
+    return { name: "manual", id, page: p ? parseInt(p, 10) : undefined, model: m };
   }
   const qMatch = raw.match(/^\/\?(.*)$/);
   if (qMatch) {
@@ -186,9 +187,13 @@ export default function App() {
             index={index}
             initialQuery={route.initialQuery}
             searchTrigger={searchTrigger}
-            onOpenManual={(id, page) =>
-              navigate(page && page > 0 ? `/manual/${id}?p=${page}` : `/manual/${id}`)
-            }
+            onOpenManual={(id, page, model) => {
+              const params = new URLSearchParams();
+              if (page && page > 0) params.set("p", String(page));
+              if (model) params.set("m", model);
+              const qs = params.toString();
+              navigate(qs ? `/manual/${id}?${qs}` : `/manual/${id}`);
+            }}
             onOpenUpload={() => navigate("/upload")}
           />
         ) : route.name === "upload" ? (
@@ -197,6 +202,7 @@ export default function App() {
           <ManualReader
             manualId={route.id}
             initialPage={route.page}
+            initialModel={route.model}
             workerUrl={WORKER_URL}
             onBack={() => navigate("/")}
           />

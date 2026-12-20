@@ -66,6 +66,7 @@ export interface SearchIndex {
 export interface SearchHit {
   manual: ManualSummary;
   score: number;
+  matchedModels: string[];
   matchedPages: {
     page: number;
     isGuide: boolean;

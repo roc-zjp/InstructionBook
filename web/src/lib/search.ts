@@ -47,10 +47,11 @@ export function searchManuals(
   if (!q) {
     return Array.from(manualMap.values())
       .sort((a, b) => Number(b.hasGuide) - Number(a.hasGuide) || a.brand.localeCompare(b.brand, "zh-CN"))
-      .map((manual) => ({ manual, score: 1, matchedPages: [] }));
+      .map((manual) => ({ manual, score: 1, matchedModels: [], matchedPages: [] }));
   }
 
   const scores = new Map<string, number>();
+  const modelMatches = new Map<string, string[]>();
   const pageMatches = new Map<string, { page: number; isGuide: boolean; snippet: string; score: number }[]>();
 
   // 1. 元数据高权重匹配（品牌、分类、标题、型号模糊匹配）
@@ -58,11 +59,28 @@ export function searchManuals(
     let s = 0;
     const hay = `${m.brand} ${m.category} ${m.title} ${m.models.join(" ")}`.toLowerCase();
     const hayCompact = compactNorm(hay);
+    const hitModels: string[] = [];
 
     if (compactQ && hayCompact.includes(compactQ)) s += 50;
     for (const model of m.models) {
-      if (compactQ && compactNorm(model).includes(compactQ)) s += 80;
+      const normModel = compactNorm(model);
+      const isDirect = Boolean(compactQ) && normModel.includes(compactQ);
+      const isTermHit =
+        !isDirect &&
+        terms.some((t) => {
+          const nt = compactNorm(t);
+          return nt.length >= 2 && normModel.includes(nt);
+        });
+      if (isDirect) {
+        s += 80;
+        hitModels.push(model);
+      } else if (isTermHit) {
+        s += 40;
+        hitModels.push(model);
+      }
     }
+    if (hitModels.length > 0) modelMatches.set(m.id, hitModels);
+
     for (const t of terms) {
       if (m.brand.toLowerCase().includes(t)) s += 30;
       if (m.category.toLowerCase().includes(t)) s += 25;
@@ -113,7 +131,12 @@ export function searchManuals(
       .sort((a, b) => Number(b.isGuide) - Number(a.isGuide) || b.score - a.score || a.page - b.page)
       .slice(0, 3)
       .map(({ page, isGuide, snippet }) => ({ page, isGuide, snippet }));
-    hits.push({ manual, score, matchedPages: pages });
+    hits.push({
+      manual,
+      score,
+      matchedModels: modelMatches.get(id) || [],
+      matchedPages: pages,
+    });
   }
 
   return hits.sort((a, b) => b.score - a.score);

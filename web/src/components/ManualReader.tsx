@@ -27,6 +27,7 @@ import { parseOcrPages } from "../lib/search";
 interface ManualReaderProps {
   manualId: string;
   initialPage?: number;
+  initialModel?: string;
   workerUrl?: string;
   onBack: () => void;
 }
@@ -39,6 +40,7 @@ const GITHUB_REPO = "roc-zjp/InstructionBook";
 export const ManualReader: React.FC<ManualReaderProps> = ({
   manualId,
   initialPage,
+  initialModel,
   workerUrl,
   onBack,
 }) => {
@@ -49,6 +51,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
   const [page, setPage] = useState<number>(initialPage && initialPage > 0 ? initialPage : 1);
   const [zoom, setZoom] = useState<number>(100);
   const [showMobileToc, setShowMobileToc] = useState(false);
+  const [selectedModel, setSelectedModel] = useState<string>(initialModel || "");
   const [showAllModels, setShowAllModels] = useState(false);
   const [showOrigToc, setShowOrigToc] = useState(false);
   const [activeGuideId, setActiveGuideId] = useState<string>("");
@@ -100,6 +103,15 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
       if (cancelled) return;
       setMeta(m);
 
+      // 自动对齐选中的具体机型（支持 URL 传入或单型号自动锁定）
+      if (initialModel && m.models.includes(initialModel)) {
+        setSelectedModel(initialModel);
+      } else if (m.models.length === 1) {
+        setSelectedModel(m.models[0]);
+      } else {
+        setSelectedModel("");
+      }
+
       // 若 URL 指定了具体页码，直接定位原图扫描件该页；否则有精编版优先打开精编版
       if (initialPage && initialPage > 0) {
         setMode("scan");
@@ -127,7 +139,24 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [manualId, initialPage]);
+  }, [manualId, initialPage, initialModel]);
+
+  // 切换并同步「我家机型」到当前 URL hash（便于直接分享和生成专属贴纸二维码）
+  const selectModel = (model: string) => {
+    const next = selectedModel === model && (meta?.models.length || 0) > 1 ? "" : model;
+    setSelectedModel(next);
+    const rawHash = window.location.hash.replace(/^#/, "") || `/manual/${manualId}`;
+    const [pathPart, queryPart] = rawHash.split("?");
+    const params = new URLSearchParams(queryPart || "");
+    if (next) {
+      params.set("m", next);
+    } else {
+      params.delete("m");
+    }
+    const qs = params.toString();
+    const nextHash = `#${pathPart}${qs ? `?${qs}` : ""}`;
+    window.history.replaceState(null, "", nextHash);
+  };
 
   const ocrPageMap = useMemo(() => parseOcrPages(ocrMd), [ocrMd]);
 
@@ -315,8 +344,11 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
     const context = guideMd
       ? guideMd
       : `【第 ${page} 页 OCR 原文】\n${ocrPageMap[page] || ""}\n\n【全本 OCR 摘录】\n${ocrMd.slice(0, 5500)}`;
+    const modelLine = selectedModel
+      ? `我的设备具体型号：${selectedModel}（本说明书适用系列：${meta.models.join(" / ")}）`
+      : `适用型号：${meta.models.join(" / ")}`;
     const prompt = [
-      `你是一位专业的家电维修与使用顾问。请严格根据下面这份《${meta.title}》（适用型号：${meta.models.join(" / ")}）的内容回答我的问题，不要编造说明书里没有的参数。`,
+      `你是一位专业的家电维修与使用顾问。请严格根据下面这份《${meta.title}》（${modelLine}）的内容回答我的问题，优先对应我的具体型号参数，不要编造说明书里没有的内容。`,
       ``,
       `我的问题：${aiQuestion.trim() || "请帮我总结这台设备的日常操作步骤和常见故障排查方法"}`,
       ``,
@@ -532,14 +564,23 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
         <h1 className="text-[15px] font-semibold leading-snug">{meta.title}</h1>
         {meta.models.length > 0 && (
           <div className="mt-2.5 flex gap-1.5 overflow-x-auto no-scrollbar">
-            {meta.models.map((m) => (
-              <span
-                key={m}
-                className="shrink-0 font-mono text-[10px] px-2 py-0.5 bg-terminal-surface border border-terminal-border text-white tabular-nums"
-              >
-                {m}
-              </span>
-            ))}
+            {meta.models.map((m) => {
+              const active = selectedModel === m;
+              return (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => selectModel(m)}
+                  className={`shrink-0 font-mono text-[10px] px-2 py-0.5 border tabular-nums transition ${
+                    active
+                      ? "bg-vermilion border-vermilion text-white font-semibold"
+                      : "bg-terminal-surface border-terminal-border text-white/85 hover:border-white/50"
+                  }`}
+                >
+                  {active ? `✓ ${m}` : m}
+                </button>
+              );
+            })}
           </div>
         )}
         {(meta.keyPages.length > 0 || (mode === "guide" && guideSections.length > 0)) && (
@@ -590,36 +631,48 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             </div>
             <h1 className="text-[14px] font-bold text-ink leading-snug">{meta.title}</h1>
             {meta.models.length > 0 && (
-              <div>
-                <button
-                  type="button"
-                  onClick={() => setShowAllModels((v) => !v)}
-                  className="inline-flex items-center gap-1.5 text-[11px] text-ink-muted hover:text-ink transition"
-                >
-                  <span className="font-mono text-[10px] tabular-nums">
-                    适用型号 · {meta.models.length}
+              <div className="pt-1">
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <span className="font-mono text-[10px] text-ink-muted tabular-nums">
+                    {selectedModel ? "已锁定我家机型" : `适用型号 (${meta.models.length})`}
                   </span>
-                  <ChevronRight
-                    className={`w-3 h-3 transition-transform ${showAllModels ? "rotate-90" : ""}`}
-                  />
-                </button>
-                {!showAllModels ? (
-                  <p className="font-mono text-[10px] text-ink-subtle mt-1 truncate tabular-nums">
-                    {meta.models.slice(0, 2).join(" / ")}
-                    {meta.models.length > 2 ? ` 等 ${meta.models.length} 个` : ""}
-                  </p>
-                ) : (
-                  <div className="mt-2 flex flex-wrap gap-1">
-                    {meta.models.map((m) => (
-                      <span
+                  {selectedModel ? (
+                    <span className="font-mono text-[10px] text-vermilion font-semibold truncate max-w-[120px] tabular-nums">
+                      {selectedModel}
+                    </span>
+                  ) : (
+                    <span className="text-[10px] text-ink-subtle">点选核对</span>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-1">
+                  {(showAllModels ? meta.models : meta.models.slice(0, 10)).map((m) => {
+                    const active = selectedModel === m;
+                    return (
+                      <button
                         key={m}
-                        className="font-mono text-[10px] px-1.5 py-0.5 bg-surface border border-line text-ink tabular-nums"
+                        type="button"
+                        onClick={() => selectModel(m)}
+                        title={active ? "点击取消锁定" : `锁定为我家机型：${m}`}
+                        className={`font-mono text-[10px] px-1.5 py-0.5 border tabular-nums transition ${
+                          active
+                            ? "bg-ink text-white border-ink font-semibold"
+                            : "bg-surface border-line text-ink hover:border-ink"
+                        }`}
                       >
                         {m}
-                      </span>
-                    ))}
-                  </div>
-                )}
+                      </button>
+                    );
+                  })}
+                  {meta.models.length > 10 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowAllModels((v) => !v)}
+                      className="font-mono text-[10px] px-1.5 py-0.5 border border-line bg-surface-low text-ink-muted hover:text-ink"
+                    >
+                      {showAllModels ? "收起" : `+${meta.models.length - 10}`}
+                    </button>
+                  )}
+                </div>
               </div>
             )}
           </div>
@@ -1194,7 +1247,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
                       stickerTheme === "dark" ? "text-terminal-muted" : "text-ink-muted"
                     }`}
                   >
-                    {meta.models.slice(0, 2).join(" / ") || meta.id}
+                    {selectedModel || meta.models.slice(0, 2).join(" / ") || meta.id}
                   </p>
                   <p
                     className={`text-[10px] mt-2 ${
@@ -1210,7 +1263,7 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
             <div className="mt-4 grid grid-cols-2 gap-2">
               <a
                 href={qrDataUrl}
-                download={`${meta.id}-qr.png`}
+                download={`${selectedModel || meta.id}-qr.png`}
                 className="inline-flex items-center justify-center gap-1.5 py-2.5 bg-vermilion hover:bg-vermilion-ink text-white text-xs font-medium transition"
               >
                 <Download className="w-3.5 h-3.5" />
@@ -1252,6 +1305,14 @@ export const ManualReader: React.FC<ManualReaderProps> = ({
               </button>
             </div>
             <div className="p-5">
+              {selectedModel && (
+                <div className="mb-3 px-3 py-1.5 bg-surface-low border border-line flex items-center justify-between text-xs">
+                  <span className="text-ink-muted">已锁定设备型号</span>
+                  <span className="font-mono font-semibold text-ink tabular-nums">
+                    {selectedModel}
+                  </span>
+                </div>
+              )}
               <p className="text-xs text-ink-muted leading-relaxed">
                 为保持站点永久零成本，点击下方按钮会打包「你的问题 + 本说明书原文」，粘贴到你常用的免费 AI 即可精准解答。
               </p>

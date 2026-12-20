@@ -18,7 +18,7 @@ interface HomeViewProps {
   index: SearchIndex;
   initialQuery?: string;
   searchTrigger?: number;
-  onOpenManual: (manualId: string, page?: number) => void;
+  onOpenManual: (manualId: string, page?: number, model?: string) => void;
   onOpenUpload: () => void;
 }
 
@@ -508,116 +508,141 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            {hits.map(({ manual, matchedPages }, idx) => (
-              <article
-                key={manual.id}
-                className="bg-surface border border-line hover:border-ink transition flex flex-col justify-between group"
-              >
-                {/* 卡片顶部精密编号栏 */}
-                <div className="px-4 py-2 border-b border-line bg-surface-low flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 font-mono text-[10px] tracking-wider text-ink-muted tabular-nums">
-                    <span className="text-ink font-semibold">
-                      NO.{String(idx + 1).padStart(2, "0")}
-                    </span>
-                    <span className="text-line-strong">/</span>
-                    <span>{manual.brand}</span>
-                    <span className="text-line-strong">/</span>
-                    <span>{manual.category}</span>
-                  </div>
-                  {manual.hasGuide ? (
-                    <span className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold text-vermilion-ink">
-                      <span className="w-1.5 h-1.5 rounded-full bg-vermilion" />
-                      精编
-                    </span>
-                  ) : (
-                    <span className="font-mono text-[10px] text-blueprint">OCR</span>
-                  )}
-                </div>
+            {hits.map(({ manual, matchedModels, matchedPages }, idx) => {
+              // 搜索命中型号置顶展示，避免被 "+N" 隐藏
+              const hitSet = new Set(matchedModels);
+              const orderedModels =
+                matchedModels.length > 0
+                  ? [...matchedModels, ...manual.models.filter((m) => !hitSet.has(m))]
+                  : manual.models;
+              const defaultModel = matchedModels[0];
 
-                {/* 主体：封面 + 元信息 */}
-                <div
-                  className="p-4 flex gap-3.5 cursor-pointer flex-1"
-                  onClick={() => onOpenManual(manual.id)}
+              return (
+                <article
+                  key={manual.id}
+                  className="bg-surface border border-line hover:border-ink transition flex flex-col justify-between group"
                 >
-                  <div className="relative w-[78px] h-[106px] bg-surface-low border border-line shrink-0 overflow-hidden">
-                    {manual.cover ? (
-                      <img
-                        src={`./data/${manual.cover}`}
-                        alt={manual.title}
-                        loading="lazy"
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-ink-subtle">
-                        <BookOpen className="w-6 h-6" />
-                      </div>
-                    )}
-                    <span className="absolute bottom-0 right-0 bg-ink/90 text-white font-mono text-[9px] px-1.5 py-0.5 tabular-nums">
-                      {manual.pageCount}P
-                    </span>
-                  </div>
-
-                  <div className="min-w-0 flex-1 flex flex-col justify-between">
-                    <div>
-                      <h2 className="text-[15px] font-semibold text-ink leading-snug line-clamp-2 group-hover:text-vermilion-ink transition">
-                        {manual.title}
-                      </h2>
-
-                      <div className="mt-2 flex flex-wrap gap-1">
-                        {manual.models.slice(0, 3).map((m) => (
-                          <span
-                            key={m}
-                            className="px-1.5 py-0.5 bg-surface-low border border-line text-ink font-mono text-[10px] tabular-nums"
-                          >
-                            {m}
-                          </span>
-                        ))}
-                        {manual.models.length > 3 && (
-                          <span className="px-1.5 py-0.5 bg-surface-low border border-line text-ink-muted font-mono text-[10px] tabular-nums">
-                            +{manual.models.length - 3}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="mt-3 flex items-center justify-between text-[11px] text-ink-muted">
-                      <span className="inline-flex items-center gap-1">
-                        <FileText className="w-3 h-3" />
-                        {manual.keyPages.length > 0
-                          ? `含 ${manual.keyPages.length} 页故障/面板`
-                          : `${manual.pageCount} 页漂白扫描件`}
+                  {/* 卡片顶部精密编号栏 */}
+                  <div className="px-4 py-2 border-b border-line bg-surface-low flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 font-mono text-[10px] tracking-wider text-ink-muted tabular-nums">
+                      <span className="text-ink font-semibold">
+                        NO.{String(idx + 1).padStart(2, "0")}
                       </span>
-                      <ArrowRight className="w-3.5 h-3.5 text-ink-subtle group-hover:text-vermilion group-hover:translate-x-0.5 transition" />
+                      <span className="text-line-strong">/</span>
+                      <span>{manual.brand}</span>
+                      <span className="text-line-strong">/</span>
+                      <span>{manual.category}</span>
+                    </div>
+                    {manual.hasGuide ? (
+                      <span className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold text-vermilion-ink">
+                        <span className="w-1.5 h-1.5 rounded-full bg-vermilion" />
+                        精编
+                      </span>
+                    ) : (
+                      <span className="font-mono text-[10px] text-blueprint">OCR</span>
+                    )}
+                  </div>
+
+                  {/* 主体：封面 + 元信息 */}
+                  <div
+                    className="p-4 flex gap-3.5 cursor-pointer flex-1"
+                    onClick={() => onOpenManual(manual.id, undefined, defaultModel)}
+                  >
+                    <div className="relative w-[78px] h-[106px] bg-surface-low border border-line shrink-0 overflow-hidden">
+                      {manual.cover ? (
+                        <img
+                          src={`./data/${manual.cover}`}
+                          alt={manual.title}
+                          loading="lazy"
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-ink-subtle">
+                          <BookOpen className="w-6 h-6" />
+                        </div>
+                      )}
+                      <span className="absolute bottom-0 right-0 bg-ink/90 text-white font-mono text-[9px] px-1.5 py-0.5 tabular-nums">
+                        {manual.pageCount}P
+                      </span>
+                    </div>
+
+                    <div className="min-w-0 flex-1 flex flex-col justify-between">
+                      <div>
+                        <h2 className="text-[15px] font-semibold text-ink leading-snug line-clamp-2 group-hover:text-vermilion-ink transition">
+                          {manual.title}
+                        </h2>
+
+                        <div className="mt-2 flex flex-wrap gap-1">
+                          {orderedModels.slice(0, 4).map((m) => {
+                            const isHit = hitSet.has(m);
+                            return (
+                              <button
+                                key={m}
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onOpenManual(manual.id, undefined, m);
+                                }}
+                                title={`以机型 ${m} 打开说明书`}
+                                className={`px-1.5 py-0.5 border font-mono text-[10px] tabular-nums transition ${
+                                  isHit
+                                    ? "bg-vermilion-tint border-vermilion/50 text-vermilion-ink font-semibold"
+                                    : "bg-surface-low border-line text-ink hover:border-ink"
+                                }`}
+                              >
+                                {m}
+                              </button>
+                            );
+                          })}
+                          {orderedModels.length > 4 && (
+                            <span className="px-1.5 py-0.5 bg-surface-low border border-line text-ink-muted font-mono text-[10px] tabular-nums">
+                              +{orderedModels.length - 4}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="mt-3 flex items-center justify-between text-[11px] text-ink-muted">
+                        <span className="inline-flex items-center gap-1">
+                          <FileText className="w-3 h-3" />
+                          {manual.keyPages.length > 0
+                            ? `含 ${manual.keyPages.length} 页故障/面板`
+                            : `${manual.pageCount} 页漂白扫描件`}
+                        </span>
+                        <ArrowRight className="w-3.5 h-3.5 text-ink-subtle group-hover:text-vermilion group-hover:translate-x-0.5 transition" />
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                {/* 搜索命中页码直达片段 */}
-                {matchedPages.length > 0 && (
-                  <div className="border-t border-line bg-surface-low/60 divide-y divide-line/80">
-                    {matchedPages.map((hit) => (
-                      <button
-                        key={`${manual.id}-${hit.isGuide ? "g" : hit.page}`}
-                        type="button"
-                        onClick={() => onOpenManual(manual.id, hit.isGuide ? 0 : hit.page)}
-                        className="w-full text-left px-4 py-2 hover:bg-vermilion-tint/50 transition flex items-start gap-2"
-                      >
-                        <span
-                          className={`font-mono text-[10px] font-semibold px-1.5 py-0.5 shrink-0 tabular-nums mt-0.5 ${
-                            hit.isGuide
-                              ? "bg-vermilion-tint text-vermilion-ink border border-vermilion/25"
-                              : "bg-blueprint-tint text-blueprint border border-blueprint/20"
-                          }`}
+                  {/* 搜索命中页码直达片段 */}
+                  {matchedPages.length > 0 && (
+                    <div className="border-t border-line bg-surface-low/60 divide-y divide-line/80">
+                      {matchedPages.map((hit) => (
+                        <button
+                          key={`${manual.id}-${hit.isGuide ? "g" : hit.page}`}
+                          type="button"
+                          onClick={() =>
+                            onOpenManual(manual.id, hit.isGuide ? 0 : hit.page, defaultModel)
+                          }
+                          className="w-full text-left px-4 py-2 hover:bg-vermilion-tint/50 transition flex items-start gap-2"
                         >
-                          {hit.isGuide ? "精编" : `P.${String(hit.page).padStart(2, "0")}`}
-                        </span>
-                        <span className="text-xs text-ink-muted line-clamp-1">{hit.snippet}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </article>
-            ))}
+                          <span
+                            className={`font-mono text-[10px] font-semibold px-1.5 py-0.5 shrink-0 tabular-nums mt-0.5 ${
+                              hit.isGuide
+                                ? "bg-vermilion-tint text-vermilion-ink border border-vermilion/25"
+                                : "bg-blueprint-tint text-blueprint border border-blueprint/20"
+                            }`}
+                          >
+                            {hit.isGuide ? "精编" : `P.${String(hit.page).padStart(2, "0")}`}
+                          </span>
+                          <span className="text-xs text-ink-muted line-clamp-1">{hit.snippet}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </article>
+              );
+            })}
           </div>
         )}
       </section>
