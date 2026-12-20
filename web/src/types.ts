@@ -63,10 +63,13 @@ export interface SearchIndex {
   documents: SearchDocument[];
 }
 
+export type SearchScope = "all" | "model" | "brand" | "category" | "error";
+
 export interface SearchHit {
   manual: ManualSummary;
   score: number;
   matchedModels: string[];
+  matchTags: string[];
   matchedPages: {
     page: number;
     isGuide: boolean;

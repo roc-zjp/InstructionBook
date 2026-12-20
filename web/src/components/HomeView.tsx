@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { AlertCircle, BookOpen, Upload, X } from "lucide-react";
-import type { SearchIndex } from "../types";
+import { AlertCircle, ArrowUpRight, BookOpen, Search, Upload, X } from "lucide-react";
+import type { SearchIndex, SearchScope } from "../types";
 import { searchManuals } from "../lib/search";
 
 interface HomeViewProps {
@@ -11,7 +11,21 @@ interface HomeViewProps {
   onOpenUpload: () => void;
 }
 
-const QUICK_JUMPS = ["JSQ30-16R9", "SC73M611TI", "E1", "E15"];
+const SCOPE_OPTIONS: { key: SearchScope; label: string; placeholder: string }[] = [
+  { key: "all", label: "全部", placeholder: "输入类别、品牌、型号或错误码，如：洗碗机、Siemens、JSQ30-16R9、E1" },
+  { key: "category", label: "类别", placeholder: "搜产品类别（支持别名），如：热水器、洗碗机、油烟机、洗衣机" },
+  { key: "brand", label: "品牌", placeholder: "搜品牌名或英文别名，如：西门子、Siemens、万家乐、老板" },
+  { key: "model", label: "型号", placeholder: "搜机身铭牌型号，如：JSQ30-16R9、SC73M611TI、37B" },
+  { key: "error", label: "错误码", placeholder: "搜屏幕报错代码或现象，如：E1、E15、F01、漏水、点火" },
+];
+
+const QUICK_JUMPS: { text: string; tag: string; scope: SearchScope }[] = [
+  { text: "洗碗机", tag: "类别", scope: "category" },
+  { text: "西门子", tag: "品牌", scope: "brand" },
+  { text: "JSQ30-16R9", tag: "型号", scope: "model" },
+  { text: "E1", tag: "错误码", scope: "error" },
+  { text: "E15", tag: "错误码", scope: "error" },
+];
 
 export const HomeView: React.FC<HomeViewProps> = ({
   index,
@@ -21,10 +35,23 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onOpenUpload,
 }) => {
   const [query, setQuery] = useState(initialQuery || "");
+  const [scope, setScope] = useState<SearchScope>("all");
+  const [searchFocused, setSearchFocused] = useState(false);
   const [selectedBrand, setSelectedBrand] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
   const [onlyGuide, setOnlyGuide] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const searchBoxRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    const onOutside = (e: MouseEvent) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target as Node)) {
+        setSearchFocused(false);
+      }
+    };
+    document.addEventListener("mousedown", onOutside);
+    return () => document.removeEventListener("mousedown", onOutside);
+  }, []);
 
   useEffect(() => {
     if (initialQuery !== undefined) setQuery(initialQuery);
@@ -61,9 +88,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
   );
 
   const hits = useMemo(() => {
-    const raw = searchManuals(index, query, selectedBrand, selectedCategory);
+    const raw = searchManuals(index, query, selectedBrand, selectedCategory, scope);
     return onlyGuide ? raw.filter((h) => h.manual.hasGuide) : raw;
-  }, [index, query, selectedBrand, selectedCategory, onlyGuide]);
+  }, [index, query, selectedBrand, selectedCategory, scope, onlyGuide]);
+
+  const activeScopeMeta = SCOPE_OPTIONS.find((s) => s.key === scope) || SCOPE_OPTIONS[0];
+  const showInstantPanel = searchFocused && query.trim().length > 0;
 
   const activeFiltersCount =
     Number(Boolean(selectedBrand)) + Number(Boolean(selectedCategory)) + Number(onlyGuide);
@@ -85,69 +115,201 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </p>
           </div>
 
-          {/* 无圆角粗下划线搜索行 */}
+          {/* 高辨识度瑞士纸本主搜索栏（象牙白实体框 + 维度切换 + 实时联想面板） */}
           <form
-            className="pt-1 flex flex-col gap-3"
+            ref={searchBoxRef}
+            className="pt-1 flex flex-col gap-3 relative"
             onSubmit={(e) => {
               e.preventDefault();
+              setSearchFocused(false);
               document.getElementById("catalog")?.scrollIntoView({
                 behavior: "smooth",
                 block: "start",
               });
             }}
           >
-            <label htmlFor="editorial-search" className="text-[12px] text-ink-muted font-medium">
-              检索型号、品牌、故障代码或功能关键词
-            </label>
-            <div className="flex items-center border-b-2 border-ink pb-2.5 gap-3 focus-within:border-vermilion transition-colors">
-              <input
-                ref={searchInputRef}
-                id="editorial-search"
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="例如：JSQ30-16R9、SC73M611TI、E1、E15"
-                className="w-full bg-transparent border-0 p-0 text-[16px] sm:text-[18px] text-ink placeholder:text-ink-subtle focus:outline-none"
-              />
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => setQuery("")}
-                  aria-label="清空搜索"
-                  className="p-1 text-ink-subtle hover:text-ink transition-colors"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-              <button
-                type="submit"
-                className="shrink-0 text-[14px] font-medium text-vermilion hover:text-ink transition-colors"
-              >
-                查找 →
-              </button>
+            {/* 检索维度微标签栏 */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="inline-flex items-center gap-1 text-[12px]" role="tablist" aria-label="检索维度">
+                {SCOPE_OPTIONS.map((opt) => {
+                  const active = scope === opt.key;
+                  return (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => {
+                        setScope(opt.key);
+                        searchInputRef.current?.focus();
+                      }}
+                      className={`px-2.5 py-1 transition-colors ${
+                        active
+                          ? "bg-ink text-canvas font-medium"
+                          : "text-ink-muted hover:text-ink hover:bg-surface-low"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <span className="hidden sm:inline font-mono text-[11px] text-ink-subtle">
+                支持中英文别名与模糊匹配
+              </span>
             </div>
 
-            {/* 轻量常见直达文字链 */}
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12.5px] text-ink-muted pt-0.5">
-              <span>常见直达：</span>
-              {QUICK_JUMPS.map((tag) => (
+            {/* 强视觉焦点实体搜索框 */}
+            <div className="relative">
+              <div className="flex items-stretch bg-surface border-2 border-ink shadow-[4px_4px_0_0_#161513] focus-within:border-vermilion focus-within:shadow-[4px_4px_0_0_#C83E1B] transition-all">
+                <div className="pl-3.5 sm:pl-4 flex items-center text-ink-muted pointer-events-none">
+                  <Search className="w-5 h-5" />
+                </div>
+                <input
+                  ref={searchInputRef}
+                  id="editorial-search"
+                  type="text"
+                  value={query}
+                  onFocus={() => setSearchFocused(true)}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setSearchFocused(true);
+                  }}
+                  placeholder={activeScopeMeta.placeholder}
+                  autoComplete="off"
+                  className="w-full h-14 bg-transparent border-0 px-3 text-[15px] sm:text-[16px] text-ink placeholder:text-ink-subtle focus:outline-none"
+                />
+                {query ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuery("");
+                      searchInputRef.current?.focus();
+                    }}
+                    aria-label="清空搜索"
+                    className="px-2.5 text-ink-subtle hover:text-ink transition-colors"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                ) : (
+                  <div className="hidden sm:flex items-center pr-3 pointer-events-none">
+                    <kbd className="font-mono text-[11px] px-1.5 py-0.5 bg-surface-low border border-line text-ink-muted">
+                      ⌘K
+                    </kbd>
+                  </div>
+                )}
                 <button
-                  key={tag}
+                  type="submit"
+                  className="px-5 sm:px-6 bg-ink hover:bg-vermilion text-canvas text-[14px] font-medium shrink-0 transition-colors"
+                >
+                  检索 →
+                </button>
+              </div>
+
+              {/* 实时联想结果下拉面板 */}
+              {showInstantPanel && (
+                <div className="absolute left-0 right-0 top-[calc(100%+8px)] z-40 bg-surface border-2 border-ink shadow-[4px_4px_0_0_#161513] max-h-[360px] overflow-y-auto">
+                  <div className="px-3.5 py-2 bg-surface-low border-b border-line flex items-center justify-between text-[11px] font-mono text-ink-muted">
+                    <span>
+                      即时匹配 · {hits.length} 册（{activeScopeMeta.label}）
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setSearchFocused(false)}
+                      className="hover:text-ink"
+                    >
+                      收起
+                    </button>
+                  </div>
+                  {hits.length === 0 ? (
+                    <div className="px-4 py-6 text-center text-xs text-ink-muted">
+                      未找到「{query}」，试试切换为「全部」维度或缩短型号关键词
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-line">
+                      {hits.slice(0, 5).map(({ manual, matchedModels, matchTags, matchedPages }) => {
+                        const topPage = matchedPages[0];
+                        const targetModel = matchedModels[0];
+                        return (
+                          <button
+                            key={manual.id}
+                            type="button"
+                            onClick={() => {
+                              setSearchFocused(false);
+                              onOpenManual(
+                                manual.id,
+                                topPage ? (topPage.isGuide ? 0 : topPage.page) : undefined,
+                                targetModel
+                              );
+                            }}
+                            className="w-full text-left px-4 py-3 hover:bg-surface-low transition-colors flex items-start justify-between gap-3 group/item"
+                          >
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                                {matchTags.slice(0, 3).map((t) => (
+                                  <span
+                                    key={t}
+                                    className={`font-mono text-[10px] px-1.5 py-0.5 ${
+                                      t === "型号" || t === "故障码"
+                                        ? "bg-vermilion-tint text-vermilion font-medium"
+                                        : "bg-surface-low border border-line text-ink-muted"
+                                    }`}
+                                  >
+                                    {t}
+                                  </span>
+                                ))}
+                                <span className="text-[12px] text-ink-muted">
+                                  {manual.brand} · {manual.category}
+                                </span>
+                                {targetModel && (
+                                  <span className="font-mono text-[11px] text-vermilion font-medium tabular-nums">
+                                    {targetModel}
+                                  </span>
+                                )}
+                              </div>
+                              <p className="font-serif text-[14px] font-bold text-ink group-hover/item:text-vermilion truncate">
+                                {manual.title}
+                              </p>
+                              {topPage && (
+                                <p className="text-[11.5px] text-ink-muted line-clamp-1 mt-0.5">
+                                  <span className="font-mono text-blueprint mr-1.5">
+                                    {topPage.isGuide ? "精编" : `P.${String(topPage.page).padStart(2, "0")}`}
+                                  </span>
+                                  {topPage.snippet}
+                                </p>
+                              )}
+                            </div>
+                            <ArrowUpRight className="w-4 h-4 text-ink-subtle group-hover/item:text-vermilion shrink-0 mt-1" />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* 覆盖 4 维度的快捷示例 */}
+            <div className="flex flex-wrap items-center gap-2 text-[12px] text-ink-muted pt-1">
+              <span>试试搜：</span>
+              {QUICK_JUMPS.map((item) => (
+                <button
+                  key={`${item.scope}-${item.text}`}
                   type="button"
                   onClick={() => {
-                    setQuery(tag);
-                    document.getElementById("catalog")?.scrollIntoView({
-                      behavior: "smooth",
-                      block: "start",
-                    });
+                    setScope("all");
+                    setQuery(item.text);
+                    setSearchFocused(true);
+                    searchInputRef.current?.focus();
                   }}
-                  className={`font-mono underline underline-offset-4 transition-colors tabular-nums ${
-                    query === tag
-                      ? "text-vermilion decoration-vermilion font-medium"
-                      : "text-ink decoration-line hover:text-vermilion"
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 border transition-colors ${
+                    query === item.text
+                      ? "border-vermilion bg-vermilion-tint text-vermilion font-medium"
+                      : "border-line bg-surface/70 text-ink hover:border-ink"
                   }`}
                 >
-                  {tag}
+                  <span className="text-[10px] text-ink-subtle">{item.tag}</span>
+                  <span className="font-mono tabular-nums">{item.text}</span>
                 </button>
               ))}
             </div>
