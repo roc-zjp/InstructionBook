@@ -1,13 +1,14 @@
 {
   "id": "robam-range-hood",
-  "title": "老板吸油烟机使用说明书",
+  "title": "老板吸油烟机（CXW-260-27A5）使用说明书",
   "brand": "老板",
   "category": "吸油烟机",
   "models": [
-    "吸油烟机系列"
+    "CXW-260-27A5",
+    "27A5"
   ],
   "quality": "scanned",
-  "hasGuide": false,
+  "hasGuide": true,
   "sourceType": "images",
   "pageCount": 18,
   "avgOcrConfidence": 0.985,
@@ -20,7 +21,36 @@
     15
   ],
   "lowConfidencePages": [],
-  "toc": [],
+  "toc": [
+    {
+      "title": "安全注意事项",
+      "page": 3
+    },
+    {
+      "title": "技术参数与装箱单",
+      "page": 6
+    },
+    {
+      "title": "安装尺寸、打孔与风管连接",
+      "page": 7
+    },
+    {
+      "title": "控制面板与红外感应开关",
+      "page": 9
+    },
+    {
+      "title": "维护保养与滤网/油杯拆卸",
+      "page": 10
+    },
+    {
+      "title": "线路图与一般故障排除",
+      "page": 13
+    },
+    {
+      "title": "客户服务与包修政策",
+      "page": 15
+    }
+  ],
   "pages": [
     {
       "page": 1,

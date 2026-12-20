@@ -7,12 +7,11 @@
     "SC73M611TI",
     "SC73M612TI",
     "SC73M613TI",
-    "SC74M611TI",
     "SC74M620TI",
     "SC74M621TI"
   ],
   "quality": "scanned",
-  "hasGuide": false,
+  "hasGuide": true,
   "sourceType": "images",
   "pageCount": 38,
   "avgOcrConfidence": 0.978,
@@ -43,7 +42,72 @@
     38
   ],
   "lowConfidencePages": [],
-  "toc": [],
+  "toc": [
+    {
+      "title": "封面",
+      "page": 1
+    },
+    {
+      "title": "控制面板与内部结构图",
+      "page": 2
+    },
+    {
+      "title": "目录与使用范围",
+      "page": 3
+    },
+    {
+      "title": "安全注意事项与童锁",
+      "page": 5
+    },
+    {
+      "title": "了解您的洗碗机（面板/内部部件）",
+      "page": 9
+    },
+    {
+      "title": "水软化系统与软化盐设置",
+      "page": 9
+    },
+    {
+      "title": "漂洗剂添加与用量设置",
+      "page": 11
+    },
+    {
+      "title": "餐具摆放规范与配件",
+      "page": 13
+    },
+    {
+      "title": "洗涤剂与合成洗涤剂",
+      "page": 16
+    },
+    {
+      "title": "洗涤程序一览表与附加程序",
+      "page": 18
+    },
+    {
+      "title": "操作洗碗机与系统设置",
+      "page": 20
+    },
+    {
+      "title": "清洁和维护（滤网/冲刷臂）",
+      "page": 23
+    },
+    {
+      "title": "排水泵清理与故障一览表",
+      "page": 24
+    },
+    {
+      "title": "客户服务与安装接通",
+      "page": 32
+    },
+    {
+      "title": "技术数据、水电连接与防冻清空",
+      "page": 33
+    },
+    {
+      "title": "机械门锁与 AquaStop 防漏水保证",
+      "page": 37
+    }
+  ],
   "pages": [
     {
       "page": 1,

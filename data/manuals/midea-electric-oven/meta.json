@@ -1,13 +1,14 @@
 {
   "id": "midea-electric-oven",
-  "title": "美的电烤箱使用说明书",
+  "title": "美的电烤箱服务与安全使用指南",
   "brand": "美的",
   "category": "电烤箱",
   "models": [
-    "电烤箱系列"
+    "美的电烤箱系列",
+    "16171000002080"
   ],
   "quality": "scanned",
-  "hasGuide": false,
+  "hasGuide": true,
   "sourceType": "images",
   "pageCount": 8,
   "avgOcrConfidence": 0.984,
@@ -17,7 +18,24 @@
     7
   ],
   "lowConfidencePages": [],
-  "toc": [],
+  "toc": [
+    {
+      "title": "安全警示",
+      "page": 2
+    },
+    {
+      "title": "摆放与散热间距要求",
+      "page": 3
+    },
+    {
+      "title": "中国 RoHS 与食品接触材料",
+      "page": 4
+    },
+    {
+      "title": "维修服务与三包保修规定",
+      "page": 6
+    }
+  ],
   "pages": [
     {
       "page": 1,

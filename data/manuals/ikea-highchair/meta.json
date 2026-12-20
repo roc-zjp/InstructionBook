@@ -1,19 +1,25 @@
 {
   "id": "ikea-highchair",
-  "title": "宜家儿童餐椅安装与使用说明",
+  "title": "宜家儿童餐椅（ANTILOP 托盘 AA-1242343-1）安装与使用说明",
   "brand": "宜家",
   "category": "儿童餐椅",
   "models": [
-    "儿童餐椅"
+    "ANTILOP",
+    "AA-1242343-1"
   ],
   "quality": "scanned",
-  "hasGuide": false,
+  "hasGuide": true,
   "sourceType": "images",
   "pageCount": 1,
   "avgOcrConfidence": 0.971,
   "keyPages": [],
   "lowConfidencePages": [],
-  "toc": [],
+  "toc": [
+    {
+      "title": "托盘安装、拆卸与安全警示",
+      "page": 1
+    }
+  ],
   "pages": [
     {
       "page": 1,

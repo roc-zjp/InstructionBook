@@ -1,17 +1,22 @@
 {
   "id": "robam-gas-stove-37b-90g",
-  "title": "老板燃气灶 JT(Y/T/R)-37B / 37G / 90G / 9B00 系列说明书",
+  "title": "老板嵌入式家用燃气灶（JZ-37B0 / 37B2 / 37G1 / 9B00 / 9G01）使用说明书",
   "brand": "老板",
   "category": "燃气灶",
   "models": [
-    "JT(Y/T/R)-37B0",
-    "JT(Y/T/R)-37B2",
-    "JT(Y/T/R)-37G1",
-    "JT(Y/T/R)-90G1",
-    "JT(Y/T/R)-9B00"
+    "JZ(Y/T/R)-37B0",
+    "JZ(Y/T/R)-37B2",
+    "JZ(Y/T/R)-37G1",
+    "JZ(Y/T/R)-9B00",
+    "JZ(Y/T/R)-9G01",
+    "37B0",
+    "37B2",
+    "37G1",
+    "9B00",
+    "9G01"
   ],
   "quality": "scanned",
-  "hasGuide": false,
+  "hasGuide": true,
   "sourceType": "images",
   "pageCount": 15,
   "avgOcrConfidence": 0.972,
@@ -28,7 +33,36 @@
   "lowConfidencePages": [
     11
   ],
-  "toc": [],
+  "toc": [
+    {
+      "title": "安全注意事项",
+      "page": 3
+    },
+    {
+      "title": "产品结构与特点",
+      "page": 5
+    },
+    {
+      "title": "产品性能参数与挖孔尺寸",
+      "page": 6
+    },
+    {
+      "title": "安装说明与底部示意图",
+      "page": 7
+    },
+    {
+      "title": "点火、风门调节与清扫维护",
+      "page": 8
+    },
+    {
+      "title": "常见故障及处理方法",
+      "page": 10
+    },
+    {
+      "title": "客户服务与三包政策",
+      "page": 12
+    }
+  ],
   "pages": [
     {
       "page": 1,

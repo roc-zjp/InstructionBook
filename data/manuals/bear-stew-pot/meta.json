@@ -1,13 +1,15 @@
 {
   "id": "bear-stew-pot",
-  "title": "小熊电炖盅使用说明书",
+  "title": "小熊电炖盅（DDZ-B18H1 / B18H3 / B18N5）使用说明书",
   "brand": "小熊",
   "category": "炖盅",
   "models": [
-    "电炖盅系列"
+    "DDZ-B18H1",
+    "DDZ-B18H3",
+    "DDZ-B18N5"
   ],
   "quality": "scanned",
-  "hasGuide": false,
+  "hasGuide": true,
   "sourceType": "images",
   "pageCount": 16,
   "avgOcrConfidence": 0.979,
@@ -24,7 +26,36 @@
     15
   ],
   "lowConfidencePages": [],
-  "toc": [],
+  "toc": [
+    {
+      "title": "注意事项与部件图",
+      "page": 2
+    },
+    {
+      "title": "功能界面说明",
+      "page": 4
+    },
+    {
+      "title": "使用方法与预约设置",
+      "page": 5
+    },
+    {
+      "title": "各功能烹饪时间表",
+      "page": 8
+    },
+    {
+      "title": "防干烧 E0 与保养除垢",
+      "page": 9
+    },
+    {
+      "title": "常见问题分析",
+      "page": 10
+    },
+    {
+      "title": "产品规格与售后保障",
+      "page": 11
+    }
+  ],
   "pages": [
     {
       "page": 1,

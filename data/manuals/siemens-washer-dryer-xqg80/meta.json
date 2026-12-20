@@ -12,7 +12,7 @@
     "XQG80-WD14G4M82W"
   ],
   "quality": "scanned",
-  "hasGuide": false,
+  "hasGuide": true,
   "sourceType": "images",
   "pageCount": 38,
   "avgOcrConfidence": 0.975,
@@ -39,7 +39,88 @@
     36
   ],
   "lowConfidencePages": [],
-  "toc": [],
+  "toc": [
+    {
+      "title": "封面与适用型号",
+      "page": 1
+    },
+    {
+      "title": "符号说明与执行国家标准",
+      "page": 2
+    },
+    {
+      "title": "目录",
+      "page": 3
+    },
+    {
+      "title": "主要用途与安全说明",
+      "page": 4
+    },
+    {
+      "title": "环境保护与节约能耗",
+      "page": 6
+    },
+    {
+      "title": "安装和连接（附件/位置/拆螺栓/水电/调平）",
+      "page": 7
+    },
+    {
+      "title": "首次使用前与装回运输螺栓",
+      "page": 12
+    },
+    {
+      "title": "简要操作说明",
+      "page": 13
+    },
+    {
+      "title": "机身部件、控制面板与显示屏",
+      "page": 14
+    },
+    {
+      "title": "洗涤与烘干衣物准备",
+      "page": 18
+    },
+    {
+      "title": "操作指南（选程序/洗涤剂盒/童锁/添衣/取消）",
+      "page": 19
+    },
+    {
+      "title": "洗衣与烘干程序表",
+      "page": 24
+    },
+    {
+      "title": "烘干时间表与浸泡方法",
+      "page": 27
+    },
+    {
+      "title": "程序设置与附加功能",
+      "page": 28
+    },
+    {
+      "title": "提示音音量设置",
+      "page": 30
+    },
+    {
+      "title": "清洁和维护（料盒/排水泵/排水管/进水滤网）",
+      "page": 31
+    },
+    {
+      "title": "紧急解锁、故障代码与异常排查",
+      "page": 33
+    },
+    {
+      "title": "售后服务",
+      "page": 36
+    },
+    {
+      "title": "技术参数与外观尺寸",
+      "page": 37
+    },
+    {
+      "title": "封底（全国统一客服热线）",
+      "page": 38
+    }
+  ],
   "pages": [
     {
       "page": 1,

@@ -7,7 +7,7 @@
     "智能晾衣机系列"
   ],
   "quality": "scanned",
-  "hasGuide": false,
+  "hasGuide": true,
   "sourceType": "images",
   "pageCount": 7,
   "avgOcrConfidence": 0.973,
@@ -17,7 +17,24 @@
     6
   ],
   "lowConfidencePages": [],
-  "toc": [],
+  "toc": [
+    {
+      "title": "部件介绍",
+      "page": 2
+    },
+    {
+      "title": "遥控器操作与对码/删码",
+      "page": 3
+    },
+    {
+      "title": "吊顶安装步骤",
+      "page": 4
+    },
+    {
+      "title": "故障分析与排查",
+      "page": 6
+    }
+  ],
   "pages": [
     {
       "page": 1,
