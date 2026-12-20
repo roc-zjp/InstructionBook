@@ -1,11 +1,11 @@
 {
-  "name": "说明书大全 · InstructionBook",
-  "short_name": "说明书大全",
-  "description": "免费开源的家电与工具使用说明书查询平台，支持搜故障码与离线查看。",
+  "name": "InstructionBook · 家庭器物档案",
+  "short_name": "器物档案",
+  "description": "免费开源、零广告的家庭电器与工具使用说明书大全。",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f8fafc",
-  "theme_color": "#0f766e",
+  "background_color": "#F5F3EE",
+  "theme_color": "#141413",
   "icons": [
     {
       "src": "./icon.svg",

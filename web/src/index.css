@@ -6,59 +6,114 @@
   html {
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
+    background-color: #f5f3ee;
+    color: #141413;
+  }
+
+  body {
+    font-family: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
   }
 }
 
-/* 精编速查版 guide.md 移动端友好排版 */
+/* 工程图纸微点阵底纹（仅用于特定画布区） */
+.bg-drafting-grid {
+  background-image:
+    linear-gradient(to right, rgba(20, 20, 19, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 20, 19, 0.045) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* 隐藏横向滚动条但保留触控滑动 */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* 安全区底部留白 */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* 精编速查版 guide.md 档案级排版（兼顾桌面与手机竖屏） */
 .guide-prose {
-  @apply text-slate-800 leading-relaxed space-y-4 text-[15px];
+  @apply text-ink leading-[1.75] space-y-5 text-[15px];
 }
 .guide-prose h1 {
-  @apply text-xl font-bold text-slate-900 pb-2 border-b border-slate-200;
+  @apply font-display text-xl sm:text-2xl font-bold tracking-tight text-ink pb-3 border-b border-line;
 }
 .guide-prose h2 {
-  @apply text-lg font-bold text-teal-800 pt-3 flex items-center gap-2;
+  @apply font-display text-lg sm:text-[19px] font-bold text-ink pt-5 pb-2 border-b border-line/80 scroll-mt-24 flex flex-wrap items-center gap-2;
 }
 .guide-prose h3 {
-  @apply text-base font-semibold text-slate-900 pt-2;
+  @apply text-[15px] sm:text-base font-semibold text-ink pt-2 scroll-mt-24;
+}
+.guide-prose p {
+  @apply text-ink/90;
 }
 .guide-prose ul,
 .guide-prose ol {
-  @apply pl-5 space-y-1.5;
+  @apply pl-5 space-y-2;
 }
 .guide-prose ul {
-  @apply list-disc;
+  @apply list-disc marker:text-vermilion;
 }
 .guide-prose ol {
-  @apply list-decimal;
+  @apply list-decimal marker:font-mono marker:text-xs marker:font-semibold marker:text-ink-muted;
 }
 .guide-prose blockquote {
-  @apply border-l-4 border-amber-400 bg-amber-50/80 px-3.5 py-2.5 rounded-r-lg text-amber-950 text-sm;
+  @apply border-l-[3px] border-line-strong bg-surface-low px-4 py-3 text-ink-muted text-sm leading-relaxed;
 }
 .guide-prose code {
-  @apply bg-slate-100 text-teal-800 px-1.5 py-0.5 rounded font-mono text-[13px] font-semibold;
+  @apply bg-surface-high/80 text-ink border border-line px-1.5 py-0.5 rounded-[3px] font-mono text-[12px] font-medium tabular-nums;
 }
 .guide-prose table {
-  @apply w-full border-collapse text-sm rounded-xl overflow-hidden shadow-sm ring-1 ring-slate-200;
+  @apply w-full border-collapse text-[13px] bg-surface border border-line;
+}
+.guide-prose .table-wrap {
+  @apply w-full overflow-x-auto my-2;
 }
 .guide-prose thead {
-  @apply bg-teal-50 text-teal-950;
+  @apply bg-surface-low text-ink;
 }
 .guide-prose th {
-  @apply text-left px-3 py-2.5 font-semibold border-b border-teal-100;
+  @apply text-left px-3 py-2.5 font-semibold border-b border-line text-xs whitespace-nowrap;
 }
 .guide-prose td {
-  @apply px-3 py-2.5 border-b border-slate-100 align-top;
+  @apply px-3 py-2.5 border-b border-line/80 align-top;
 }
-.guide-prose tbody tr:nth-child(even) {
-  @apply bg-slate-50/70;
+.guide-prose tbody tr:last-child td {
+  @apply border-b-0;
+}
+.guide-prose tbody tr:hover {
+  @apply bg-surface-low;
 }
 .guide-prose strong {
-  @apply font-semibold text-slate-900;
+  @apply font-semibold text-ink;
 }
 .guide-prose img {
-  @apply mx-auto my-4 max-w-full rounded-xl ring-1 ring-slate-200 shadow-sm bg-white p-1.5;
+  @apply mx-auto my-4 max-w-full border border-line bg-surface p-2;
 }
 .guide-prose hr {
-  @apply my-5 border-slate-200/80;
+  @apply my-6 border-line;
+}
+
+/* 二维码贴纸打印样式 */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #qr-sticker-print-area,
+  #qr-sticker-print-area * {
+    visibility: visible;
+  }
+  #qr-sticker-print-area {
+    position: fixed;
+    left: 50%;
+    top: 24mm;
+    transform: translateX(-50%);
+    box-shadow: none !important;
+  }
 }

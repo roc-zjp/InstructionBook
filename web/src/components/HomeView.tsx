@@ -1,273 +1,653 @@
-import React, { useMemo, useState } from "react";
-import { BookOpen, FileText, Search, Sparkles, Upload, X, AlertCircle } from "lucide-react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import {
+  AlertCircle,
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  FileText,
+  Search,
+  Sparkles,
+  Terminal,
+  Upload,
+  X,
+} from "lucide-react";
 import type { SearchIndex } from "../types";
 import { searchManuals } from "../lib/search";
 
 interface HomeViewProps {
   index: SearchIndex;
+  initialQuery?: string;
+  searchTrigger?: number;
   onOpenManual: (manualId: string, page?: number) => void;
   onOpenUpload: () => void;
 }
 
-const QUICK_TAGS = ["故障代码", "E1", "西门子", "洗碗机", "万家乐", "童锁", "清洁"];
+const QUICK_JUMPS = ["E1", "E15", "SC73M611TI"];
+const TERMINAL_CODES = ["E0", "E1", "E2", "E3", "E4", "E15"];
 
-export const HomeView: React.FC<HomeViewProps> = ({ index, onOpenManual, onOpenUpload }) => {
-  const [query, setQuery] = useState("");
+export const HomeView: React.FC<HomeViewProps> = ({
+  index,
+  initialQuery,
+  searchTrigger,
+  onOpenManual,
+  onOpenUpload,
+}) => {
+  const [query, setQuery] = useState(initialQuery || "");
   const [selectedBrand, setSelectedBrand] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
+  const [onlyGuide, setOnlyGuide] = useState(false);
+  const [terminalCode, setTerminalCode] = useState("E1");
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (initialQuery !== undefined) setQuery(initialQuery);
+  }, [initialQuery]);
+
+  useEffect(() => {
+    if (searchTrigger && searchTrigger > 0) {
+      searchInputRef.current?.focus();
+      searchInputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [searchTrigger]);
 
   const availableBrands = useMemo(
-    () => Array.from(new Set(index.manuals.map((m) => m.brand))).sort((a, b) => a.localeCompare(b, "zh-CN")),
+    () =>
+      Array.from(new Set(index.manuals.map((m) => m.brand))).sort((a, b) =>
+        a.localeCompare(b, "zh-CN")
+      ),
     [index.manuals]
   );
 
-  const availableCategories = useMemo(
-    () => Array.from(new Set(index.manuals.map((m) => m.category))).sort((a, b) => a.localeCompare(b, "zh-CN")),
-    [index.manuals]
+  const categoryStats = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const m of index.manuals) {
+      map.set(m.category, (map.get(m.category) || 0) + 1);
+    }
+    return Array.from(map.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "zh-CN"));
+  }, [index.manuals]);
+
+  const guideManuals = useMemo(() => index.manuals.filter((m) => m.hasGuide), [index.manuals]);
+
+  const hits = useMemo(() => {
+    const raw = searchManuals(index, query, selectedBrand, selectedCategory);
+    return onlyGuide ? raw.filter((h) => h.manual.hasGuide) : raw;
+  }, [index, query, selectedBrand, selectedCategory, onlyGuide]);
+
+  // 实时故障码终端：严格基于真实 search-index.json OCR & guide.md 检索
+  const terminalHits = useMemo(
+    () => searchManuals(index, terminalCode.trim(), "", "").slice(0, 2),
+    [index, terminalCode]
   );
 
-  const hits = useMemo(
-    () => searchManuals(index, query, selectedBrand, selectedCategory),
-    [index, query, selectedBrand, selectedCategory]
-  );
+  const activeFiltersCount =
+    Number(Boolean(selectedBrand)) + Number(Boolean(selectedCategory)) + Number(onlyGuide);
 
   return (
-    <div className="max-w-5xl mx-auto px-4 pb-16">
-      {/* Hero & Search */}
-      <section className="pt-8 pb-6 text-center">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-teal-800 text-xs font-medium ring-1 ring-teal-200/70 mb-3">
-          <Sparkles className="w-3.5 h-3.5" />
-          免费开源 · 永久零广告 · 共收录 {index.manualCount} 本说明书
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-          家电说明书丢了？一搜即达
-        </h1>
-        <p className="mt-2 text-sm sm:text-base text-slate-600 max-w-2xl mx-auto">
-          支持按品牌、型号、故障代码（如 <code className="bg-slate-200/70 px-1.5 py-0.5 rounded text-xs">E1</code> /{" "}
-          <code className="bg-slate-200/70 px-1.5 py-0.5 rounded text-xs">E15</code>）或功能关键词全文检索，直达原页。
-        </p>
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+      {/* 非对称杂志感 Hero（桌面 7:5，移动端紧凑单栏） */}
+      <section className="pt-6 sm:pt-10 pb-8 lg:pb-12 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch border-b border-line">
+        {/* 左栏：巨幅编辑感标题 + 一体式命令搜索 */}
+        <div className="lg:col-span-7 flex flex-col justify-between gap-6">
+          <div>
+            <div className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.08em] uppercase text-ink-muted mb-4 tabular-nums">
+              <span className="w-1.5 h-1.5 rounded-full bg-vermilion" />
+              <span>ARCHIVED · {String(index.manualCount).padStart(2, "0")} FOLIOS</span>
+              <span className="text-line-strong">/</span>
+              <span>ZERO ADS</span>
+              <span className="hidden sm:inline text-line-strong">/</span>
+              <span className="hidden sm:inline">OPEN SOURCE</span>
+            </div>
 
-        {/* Search Input */}
-        <div className="mt-5 max-w-2xl mx-auto relative">
-          <Search className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="搜型号、品牌、故障代码或关键词，例如：SC73M611、E15、除垢..."
-            className="w-full pl-11 pr-10 py-3.5 rounded-2xl bg-white text-slate-900 placeholder:text-slate-400 shadow-sm ring-1 ring-slate-200 focus:ring-2 focus:ring-teal-600 focus:outline-none text-sm sm:text-base"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery("")}
-              aria-label="清空搜索"
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          )}
+            <h1 className="font-display font-bold tracking-[-0.03em] text-ink text-[30px] leading-[1.15] sm:text-[44px] lg:text-[50px] lg:leading-[1.12]">
+              器物说明书
+              <br />
+              <span className="text-ink-muted font-medium">永不遗失的家庭档案</span>
+            </h1>
+
+            <p className="mt-3.5 text-sm sm:text-[15px] text-ink-muted max-w-xl leading-relaxed">
+              按品牌、型号、故障代码或功能关键词全文检索，直达精编速查版或漂白扫描原页。
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            {/* 一体式命令搜索栏 */}
+            <div className="relative flex items-center bg-surface border border-line-strong focus-within:border-ink transition">
+              <Search className="w-4 h-4 text-ink-muted ml-4 shrink-0 pointer-events-none" />
+              <input
+                ref={searchInputRef}
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="搜型号、品牌、故障码或关键词，如：SC73M611、E15、除垢..."
+                className="w-full h-14 px-3 bg-transparent text-ink placeholder:text-ink-subtle text-sm sm:text-[15px] focus:outline-none"
+              />
+              {query ? (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  aria-label="清空搜索"
+                  className="p-2 mr-1.5 text-ink-muted hover:text-ink transition"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              ) : (
+                <span className="hidden sm:inline-flex font-mono text-[10px] text-ink-muted bg-surface-low border border-line px-1.5 py-0.5 mr-3">
+                  ⌘K
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  const el = document.getElementById("archive-grid");
+                  el?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+                className="h-14 px-5 bg-ink text-white hover:bg-vermilion text-xs sm:text-sm font-medium shrink-0 transition"
+              >
+                检索
+              </button>
+            </div>
+
+            {/* 精简等宽直达标签 */}
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-ink-subtle mr-1">
+                QUICK
+              </span>
+              {QUICK_JUMPS.map((tag) => (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => {
+                    setQuery(tag);
+                    document.getElementById("archive-grid")?.scrollIntoView({
+                      behavior: "smooth",
+                      block: "start",
+                    });
+                  }}
+                  className={`font-mono text-[11px] px-2 py-1 border transition tabular-nums ${
+                    query === tag
+                      ? "bg-vermilion text-white border-vermilion"
+                      : "bg-surface text-ink border-line hover:border-ink"
+                  }`}
+                >
+                  {tag}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
-        {/* Quick Search Chips */}
-        <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
-          <span className="text-xs text-slate-400 mr-1">试试搜：</span>
-          {QUICK_TAGS.map((tag) => (
-            <button
-              key={tag}
-              type="button"
-              onClick={() => setQuery(tag)}
-              className="px-2.5 py-1 rounded-full text-xs bg-white text-slate-600 ring-1 ring-slate-200 hover:ring-teal-400 hover:text-teal-700 transition"
-            >
-              {tag}
-            </button>
-          ))}
-        </div>
-      </section>
+        {/* 右栏：深炭黑「实时故障码速查终端」（桌面显示，移动端折叠为紧凑双磁贴） */}
+        <div className="hidden lg:flex lg:col-span-5 bg-terminal text-white border border-terminal-border p-5 flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between pb-3 border-b border-terminal-border">
+              <div className="flex items-center gap-2 font-mono text-[10px] tracking-[0.08em] uppercase text-terminal-muted">
+                <Terminal className="w-3.5 h-3.5 text-vermilion-bright" />
+                <span>FULL-TEXT TERMINAL · OCR &amp; GUIDE.MD</span>
+              </div>
+              <span className="w-2 h-2 rounded-full bg-vermilion-bright" />
+            </div>
 
-      {/* Filters */}
-      <section className="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm ring-1 ring-slate-200/80 mb-6 space-y-3">
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
-          <span className="text-xs font-semibold text-slate-500 shrink-0">品牌</span>
+            <div className="mt-4 flex items-center gap-2">
+              <input
+                type="text"
+                value={terminalCode}
+                onChange={(e) => setTerminalCode(e.target.value)}
+                placeholder="输入故障码如 E1"
+                className="flex-1 h-11 px-3 bg-terminal-surface border border-terminal-border font-mono text-lg font-bold text-white placeholder:text-terminal-muted focus:border-vermilion-bright focus:outline-none tabular-nums"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery(terminalCode);
+                  document.getElementById("archive-grid")?.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start",
+                  });
+                }}
+                className="h-11 px-4 bg-vermilion hover:bg-vermilion-ink text-white text-xs font-medium transition shrink-0"
+              >
+                全库筛选
+              </button>
+            </div>
+
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {TERMINAL_CODES.map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => setTerminalCode(code)}
+                  className={`font-mono text-[11px] px-2.5 py-1 border tabular-nums transition ${
+                    terminalCode.toUpperCase() === code
+                      ? "bg-vermilion text-white border-vermilion"
+                      : "bg-terminal-surface text-terminal-muted border-terminal-border hover:text-white hover:border-terminal-muted"
+                  }`}
+                >
+                  {code}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-5 space-y-2.5">
+            {terminalHits.length === 0 ? (
+              <div className="p-3 bg-terminal-surface border border-terminal-border text-xs text-terminal-muted font-mono">
+                当前索引中未命中「{terminalCode || "空"}」，请尝试 E1 / E3 / E4。
+              </div>
+            ) : (
+              terminalHits.map(({ manual, matchedPages }) => {
+                const topPage = matchedPages[0];
+                return (
+                  <button
+                    key={manual.id}
+                    type="button"
+                    onClick={() =>
+                      onOpenManual(manual.id, topPage ? (topPage.isGuide ? 0 : topPage.page) : 1)
+                    }
+                    className="w-full text-left p-3 bg-terminal-surface border border-terminal-border hover:border-vermilion-bright transition group"
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span className="text-xs font-medium text-white truncate">
+                        {manual.brand} · {manual.category}
+                      </span>
+                      <span className="font-mono text-[10px] text-vermilion-bright shrink-0 flex items-center gap-0.5 tabular-nums">
+                        {topPage
+                          ? topPage.isGuide
+                            ? "GUIDE.MD"
+                            : `P.${String(topPage.page).padStart(2, "0")}`
+                          : "OPEN"}
+                        <ArrowUpRight className="w-3 h-3" />
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-terminal-muted line-clamp-2 leading-relaxed">
+                      {topPage?.snippet || manual.title}
+                    </p>
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </div>
+
+        {/* 移动端双并排快捷磁贴（掌上器物库高频入口） */}
+        <div className="grid grid-cols-2 gap-3 lg:hidden">
           <button
             type="button"
-            onClick={() => setSelectedBrand("")}
-            className={`px-3 py-1 rounded-full text-xs font-medium shrink-0 transition ${
-              !selectedBrand ? "bg-teal-700 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-            }`}
+            onClick={() => {
+              setQuery("E1");
+              document.getElementById("archive-grid")?.scrollIntoView({
+                behavior: "smooth",
+                block: "start",
+              });
+            }}
+            className="bg-terminal text-white p-4 text-left border border-terminal-border flex flex-col justify-between min-h-[104px]"
           >
-            全部
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[10px] text-vermilion-bright uppercase">ERR</span>
+              <ArrowUpRight className="w-3.5 h-3.5 text-terminal-muted" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold">查故障代码</p>
+              <p className="font-mono text-[10px] text-terminal-muted mt-0.5">E0 / E1 / E15...</p>
+            </div>
           </button>
-          {availableBrands.map((b) => (
-            <button
-              key={b}
-              type="button"
-              onClick={() => setSelectedBrand(selectedBrand === b ? "" : b)}
-              className={`px-3 py-1 rounded-full text-xs font-medium shrink-0 transition ${
-                selectedBrand === b ? "bg-teal-700 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-              }`}
-            >
-              {b}
-            </button>
-          ))}
-        </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
-          <span className="text-xs font-semibold text-slate-500 shrink-0">分类</span>
-          <button
-            type="button"
-            onClick={() => setSelectedCategory("")}
-            className={`px-3 py-1 rounded-full text-xs font-medium shrink-0 transition ${
-              !selectedCategory ? "bg-slate-800 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-            }`}
-          >
-            全部
-          </button>
-          {availableCategories.map((c) => (
-            <button
-              key={c}
-              type="button"
-              onClick={() => setSelectedCategory(selectedCategory === c ? "" : c)}
-              className={`px-3 py-1 rounded-full text-xs font-medium shrink-0 transition ${
-                selectedCategory === c ? "bg-slate-800 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-              }`}
-            >
-              {c}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* Results Header */}
-      <div className="flex items-center justify-between mb-3 px-1">
-        <p className="text-sm text-slate-600">
-          共找到 <strong className="text-slate-900">{hits.length}</strong> 本说明书
-          {query && <span className="ml-1 text-teal-700">（按相关性与页码命中排序）</span>}
-        </p>
-        <button
-          type="button"
-          onClick={onOpenUpload}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-teal-700 hover:text-teal-900"
-        >
-          <Upload className="w-3.5 h-3.5" />
-          没有找到？顺手上传一本
-        </button>
-      </div>
-
-      {/* Empty State */}
-      {hits.length === 0 ? (
-        <div className="bg-white rounded-2xl p-10 text-center ring-1 ring-slate-200">
-          <AlertCircle className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-          <p className="text-slate-700 font-medium">没有找到匹配的说明书</p>
-          <p className="text-sm text-slate-500 mt-1">
-            可以尝试缩短型号关键词，或者把你手头的说明书拍照贡献给大家。
-          </p>
           <button
             type="button"
             onClick={onOpenUpload}
-            className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-700 text-white text-sm font-medium hover:bg-teal-800 transition"
+            className="bg-surface text-ink p-4 text-left border border-line flex flex-col justify-between min-h-[104px]"
           >
-            <Upload className="w-4 h-4" />
-            去贡献说明书
+            <div className="flex items-center justify-between">
+              <Upload className="w-4 h-4 text-vermilion" />
+              <ArrowUpRight className="w-3.5 h-3.5 text-ink-subtle" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold">贡献新档案</p>
+              <p className="text-[11px] text-ink-muted mt-0.5">本地压 WebP 免登录</p>
+            </div>
           </button>
         </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {hits.map(({ manual, matchedPages }) => (
-            <article
-              key={manual.id}
-              className="bg-white rounded-2xl p-4 shadow-sm ring-1 ring-slate-200/80 hover:ring-teal-500/70 hover:shadow-md transition flex flex-col justify-between"
-            >
-              <div className="flex gap-3.5 cursor-pointer" onClick={() => onOpenManual(manual.id)}>
-                {/* Cover Thumbnail */}
-                <div className="w-20 h-28 rounded-xl overflow-hidden bg-slate-100 ring-1 ring-slate-200/70 shrink-0">
-                  {manual.cover ? (
+      </section>
+
+      {/* 移动端：精编手册横滑画廊 */}
+      {guideManuals.length > 0 && (
+        <section className="py-6 border-b border-line md:hidden">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-xs font-mono uppercase tracking-wider text-ink-muted flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 bg-vermilion rounded-full" />
+              精选精编手册
+            </h2>
+            <span className="font-mono text-[10px] text-ink-subtle">
+              {guideManuals.length} FOLIO
+            </span>
+          </div>
+          <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
+            {guideManuals.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => onOpenManual(m.id)}
+                className="shrink-0 w-[260px] bg-surface border border-line p-3 text-left flex gap-3"
+              >
+                <div className="w-14 h-[74px] bg-surface-low border border-line shrink-0 overflow-hidden">
+                  {m.cover ? (
                     <img
-                      src={`./data/${manual.cover}`}
-                      alt={manual.title}
-                      loading="lazy"
+                      src={`./data/${m.cover}`}
+                      alt={m.title}
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-slate-300">
-                      <BookOpen className="w-7 h-7" />
+                    <div className="w-full h-full flex items-center justify-center text-ink-subtle">
+                      <BookOpen className="w-5 h-5" />
                     </div>
                   )}
                 </div>
-
-                {/* Info */}
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-1.5 mb-1">
-                    <span className="px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 text-[11px] font-semibold">
-                      {manual.brand}
+                <div className="min-w-0 flex flex-col justify-between">
+                  <div>
+                    <span className="inline-flex items-center gap-1 font-mono text-[10px] text-vermilion-ink bg-vermilion-tint px-1.5 py-0.5">
+                      <Sparkles className="w-2.5 h-2.5" />
+                      精编核验
                     </span>
-                    <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-medium">
-                      {manual.category}
-                    </span>
-                    {manual.hasGuide && (
-                      <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 text-[11px] font-semibold ring-1 ring-amber-200/70">
-                        <Sparkles className="w-3 h-3" />
-                        精编速查版
-                      </span>
-                    )}
+                    <p className="text-xs font-semibold text-ink line-clamp-2 mt-1 leading-snug">
+                      {m.title}
+                    </p>
                   </div>
-
-                  <h2 className="font-semibold text-slate-900 text-base leading-snug line-clamp-2">
-                    {manual.title}
-                  </h2>
-
-                  <div className="mt-2 flex flex-wrap gap-1">
-                    {manual.models.slice(0, 4).map((m) => (
-                      <span
-                        key={m}
-                        className="px-1.5 py-0.5 rounded bg-slate-50 text-slate-600 font-mono text-[11px] ring-1 ring-slate-200/70"
-                      >
-                        {m}
-                      </span>
-                    ))}
-                    {manual.models.length > 4 && (
-                      <span className="px-1.5 py-0.5 rounded bg-slate-50 text-slate-500 text-[11px]">
-                        +{manual.models.length - 4} 型号
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="mt-2 flex items-center gap-3 text-xs text-slate-400">
-                    <span className="inline-flex items-center gap-1">
-                      <FileText className="w-3.5 h-3.5" />
-                      {manual.pageCount} 页漂白扫描件
-                    </span>
-                    {manual.keyPages.length > 0 && (
-                      <span className="text-teal-700/90">含 {manual.keyPages.length} 页故障/面板速查</span>
-                    )}
-                  </div>
+                  <span className="font-mono text-[10px] text-ink-muted tabular-nums">
+                    {m.brand} · {m.pageCount}P
+                  </span>
                 </div>
-              </div>
-
-              {/* Direct Page Matches */}
-              {matchedPages.length > 0 && (
-                <div className="mt-3 pt-3 border-t border-slate-100 space-y-1.5">
-                  {matchedPages.map((hit) => (
-                    <button
-                      key={`${manual.id}-${hit.page}`}
-                      type="button"
-                      onClick={() => onOpenManual(manual.id, hit.isGuide ? 0 : hit.page)}
-                      className="w-full text-left px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-teal-50 transition group"
-                    >
-                      <span className="inline-block text-[11px] font-semibold text-teal-700 mr-1.5">
-                        {hit.isGuide ? "✨ 精编速查版" : `第 ${hit.page} 页`}
-                      </span>
-                      <span className="text-xs text-slate-600 group-hover:text-slate-900 line-clamp-1">
-                        {hit.snippet}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </article>
-          ))}
-        </div>
+              </button>
+            ))}
+          </div>
+        </section>
       )}
+
+      {/* 器物品类编号索引条 */}
+      <section className="py-6 border-b border-line">
+        <div className="flex items-center justify-between mb-3">
+          <span className="font-mono text-[10px] tracking-[0.08em] uppercase text-ink-muted">
+            CATEGORY INDEX · 按品类筛选
+          </span>
+          {selectedCategory && (
+            <button
+              type="button"
+              onClick={() => setSelectedCategory("")}
+              className="text-xs text-vermilion hover:underline"
+            >
+              清除品类
+            </button>
+          )}
+        </div>
+        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button
+            type="button"
+            onClick={() => setSelectedCategory("")}
+            className={`shrink-0 px-3 py-2 border text-xs transition flex items-center gap-2 ${
+              !selectedCategory
+                ? "bg-ink text-white border-ink"
+                : "bg-surface text-ink border-line hover:border-ink"
+            }`}
+          >
+            <span className="font-mono text-[10px] opacity-70">00</span>
+            <span>全部品类</span>
+            <span className="font-mono text-[10px] opacity-70 tabular-nums">
+              {index.manualCount}
+            </span>
+          </button>
+          {categoryStats.map((cat, idx) => {
+            const active = selectedCategory === cat.name;
+            return (
+              <button
+                key={cat.name}
+                type="button"
+                onClick={() => setSelectedCategory(active ? "" : cat.name)}
+                className={`shrink-0 px-3 py-2 border text-xs transition flex items-center gap-2 ${
+                  active
+                    ? "bg-ink text-white border-ink"
+                    : "bg-surface text-ink border-line hover:border-ink"
+                }`}
+              >
+                <span className="font-mono text-[10px] opacity-60 tabular-nums">
+                  {String(idx + 1).padStart(2, "0")}
+                </span>
+                <span>{cat.name}</span>
+                <span className="font-mono text-[10px] opacity-60 tabular-nums">{cat.count}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 品牌过滤与档案架 */}
+      <section id="archive-grid" className="py-8 scroll-mt-16">
+        {/* 筛选控制栏 */}
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar max-w-full pb-1">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-ink-muted shrink-0 mr-1">
+              BRAND
+            </span>
+            <button
+              type="button"
+              onClick={() => setSelectedBrand("")}
+              className={`shrink-0 px-2.5 py-1 text-xs border transition ${
+                !selectedBrand
+                  ? "bg-ink text-white border-ink"
+                  : "bg-surface text-ink-muted border-line hover:text-ink hover:border-line-strong"
+              }`}
+            >
+              全部
+            </button>
+            {availableBrands.map((b) => {
+              const active = selectedBrand === b;
+              return (
+                <button
+                  key={b}
+                  type="button"
+                  onClick={() => setSelectedBrand(active ? "" : b)}
+                  className={`shrink-0 px-2.5 py-1 text-xs border transition ${
+                    active
+                      ? "bg-ink text-white border-ink"
+                      : "bg-surface text-ink-muted border-line hover:text-ink hover:border-line-strong"
+                  }`}
+                >
+                  {b}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-3 text-xs shrink-0">
+            <label className="inline-flex items-center gap-1.5 cursor-pointer select-none text-ink">
+              <input
+                type="checkbox"
+                checked={onlyGuide}
+                onChange={(e) => setOnlyGuide(e.target.checked)}
+                className="accent-vermilion w-3.5 h-3.5"
+              />
+              <span>仅看精编版</span>
+            </label>
+            <span className="font-mono text-ink-muted tabular-nums">
+              {hits.length} / {index.manualCount}
+            </span>
+          </div>
+        </div>
+
+        {/* 空态 */}
+        {hits.length === 0 ? (
+          <div className="bg-surface border border-line p-12 text-center">
+            <AlertCircle className="w-8 h-8 text-ink-subtle mx-auto mb-3" />
+            <p className="text-ink font-semibold">没有找到匹配的说明书档案</p>
+            <p className="text-sm text-ink-muted mt-1">
+              试试缩短型号关键词、清空筛选条件，或顺手拍照贡献这本说明书。
+            </p>
+            <div className="mt-5 flex items-center justify-center gap-3">
+              {(query || activeFiltersCount > 0) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    setSelectedBrand("");
+                    setSelectedCategory("");
+                    setOnlyGuide(false);
+                  }}
+                  className="px-4 py-2 border border-line bg-surface hover:border-ink text-xs font-medium transition"
+                >
+                  重置筛选
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onOpenUpload}
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-vermilion hover:bg-vermilion-ink text-white text-xs font-medium transition"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                去贡献档案
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {hits.map(({ manual, matchedPages }, idx) => (
+              <article
+                key={manual.id}
+                className="bg-surface border border-line hover:border-ink transition flex flex-col justify-between group"
+              >
+                {/* 卡片顶部精密编号栏 */}
+                <div className="px-4 py-2 border-b border-line bg-surface-low flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 font-mono text-[10px] tracking-wider text-ink-muted tabular-nums">
+                    <span className="text-ink font-semibold">
+                      NO.{String(idx + 1).padStart(2, "0")}
+                    </span>
+                    <span className="text-line-strong">/</span>
+                    <span>{manual.brand}</span>
+                    <span className="text-line-strong">/</span>
+                    <span>{manual.category}</span>
+                  </div>
+                  {manual.hasGuide ? (
+                    <span className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold text-vermilion-ink">
+                      <span className="w-1.5 h-1.5 rounded-full bg-vermilion" />
+                      精编
+                    </span>
+                  ) : (
+                    <span className="font-mono text-[10px] text-blueprint">OCR</span>
+                  )}
+                </div>
+
+                {/* 主体：封面 + 元信息 */}
+                <div
+                  className="p-4 flex gap-3.5 cursor-pointer flex-1"
+                  onClick={() => onOpenManual(manual.id)}
+                >
+                  <div className="relative w-[78px] h-[106px] bg-surface-low border border-line shrink-0 overflow-hidden">
+                    {manual.cover ? (
+                      <img
+                        src={`./data/${manual.cover}`}
+                        alt={manual.title}
+                        loading="lazy"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-ink-subtle">
+                        <BookOpen className="w-6 h-6" />
+                      </div>
+                    )}
+                    <span className="absolute bottom-0 right-0 bg-ink/90 text-white font-mono text-[9px] px-1.5 py-0.5 tabular-nums">
+                      {manual.pageCount}P
+                    </span>
+                  </div>
+
+                  <div className="min-w-0 flex-1 flex flex-col justify-between">
+                    <div>
+                      <h2 className="text-[15px] font-semibold text-ink leading-snug line-clamp-2 group-hover:text-vermilion-ink transition">
+                        {manual.title}
+                      </h2>
+
+                      <div className="mt-2 flex flex-wrap gap-1">
+                        {manual.models.slice(0, 3).map((m) => (
+                          <span
+                            key={m}
+                            className="px-1.5 py-0.5 bg-surface-low border border-line text-ink font-mono text-[10px] tabular-nums"
+                          >
+                            {m}
+                          </span>
+                        ))}
+                        {manual.models.length > 3 && (
+                          <span className="px-1.5 py-0.5 bg-surface-low border border-line text-ink-muted font-mono text-[10px] tabular-nums">
+                            +{manual.models.length - 3}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="mt-3 flex items-center justify-between text-[11px] text-ink-muted">
+                      <span className="inline-flex items-center gap-1">
+                        <FileText className="w-3 h-3" />
+                        {manual.keyPages.length > 0
+                          ? `含 ${manual.keyPages.length} 页故障/面板`
+                          : `${manual.pageCount} 页漂白扫描件`}
+                      </span>
+                      <ArrowRight className="w-3.5 h-3.5 text-ink-subtle group-hover:text-vermilion group-hover:translate-x-0.5 transition" />
+                    </div>
+                  </div>
+                </div>
+
+                {/* 搜索命中页码直达片段 */}
+                {matchedPages.length > 0 && (
+                  <div className="border-t border-line bg-surface-low/60 divide-y divide-line/80">
+                    {matchedPages.map((hit) => (
+                      <button
+                        key={`${manual.id}-${hit.isGuide ? "g" : hit.page}`}
+                        type="button"
+                        onClick={() => onOpenManual(manual.id, hit.isGuide ? 0 : hit.page)}
+                        className="w-full text-left px-4 py-2 hover:bg-vermilion-tint/50 transition flex items-start gap-2"
+                      >
+                        <span
+                          className={`font-mono text-[10px] font-semibold px-1.5 py-0.5 shrink-0 tabular-nums mt-0.5 ${
+                            hit.isGuide
+                              ? "bg-vermilion-tint text-vermilion-ink border border-vermilion/25"
+                              : "bg-blueprint-tint text-blueprint border border-blueprint/20"
+                          }`}
+                        >
+                          {hit.isGuide ? "精编" : `P.${String(hit.page).padStart(2, "0")}`}
+                        </span>
+                        <span className="text-xs text-ink-muted line-clamp-1">{hit.snippet}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* 底部开源价值三栏（克制数字 + 明确承诺） */}
+      <section className="py-10 border-t border-line grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="border-l-2 border-vermilion pl-4">
+          <p className="font-mono text-2xl font-bold text-ink tabular-nums">$0 / mo</p>
+          <p className="text-sm font-semibold text-ink mt-1">永久免费开源</p>
+          <p className="text-xs text-ink-muted mt-1 leading-relaxed">
+            纯静态 PWA 托管，零广告零商业化；一键打包上下文跳转免费 AI 问答。
+          </p>
+        </div>
+        <div className="border-l-2 border-blueprint pl-4">
+          <p className="font-mono text-2xl font-bold text-ink tabular-nums">
+            {index.manualCount} 册
+          </p>
+          <p className="text-sm font-semibold text-ink mt-1">精编 + 漂白双模式</p>
+          <p className="text-xs text-ink-muted mt-1 leading-relaxed">
+            手机竖屏可读全章精编表，同时保留高清去灰底扫描件随时核对原图。
+          </p>
+        </div>
+        <div className="border-l-2 border-ink pl-4">
+          <p className="font-mono text-2xl font-bold text-ink tabular-nums">WebP</p>
+          <p className="text-sm font-semibold text-ink mt-1">隐私脱敏与贴纸直达</p>
+          <p className="text-xs text-ink-muted mt-1 leading-relaxed">
+            上传前本地压缩剥离 EXIF 定位隐私，每本支持生成二维码贴纸贴在电器背面。
+          </p>
+        </div>
+      </section>
     </div>
   );
 };
