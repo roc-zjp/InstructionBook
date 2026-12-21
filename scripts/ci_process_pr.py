@@ -105,6 +105,30 @@ def main():
         else:
             report_lines.append("- ✅ 所有页面 OCR 置信度正常。")
 
+        # 1. 垃圾图 / 模糊 / 空白页检测报告
+        spam_pages = rep.get("spamPages", [])
+        high_risk = [sp for sp in spam_pages if sp["score"] >= 0.6]
+        if high_risk:
+            detail = "; ".join(f"第 {sp['page']} 页 (`{', '.join(sp['flags'])}`)" for sp in high_risk)
+            report_lines.append(f"- 🚫 **垃圾/非说明书高风险拦截**：{detail} — **建议核对后拒绝或剔除问题页！**")
+        elif spam_pages:
+            detail = "; ".join(f"第 {sp['page']} 页 (`{', '.join(sp['flags'])}`)" for sp in spam_pages)
+            report_lines.append(f"- ⚠️ **画质/空白页提醒**：{detail}")
+        else:
+            report_lines.append("- 🛡️ **垃圾与画质质检**：全部页面清晰合规，未发现垃圾广告或无关照片。")
+
+        # 2. 自动页面标注与合成目录
+        auto_toc = rep.get("autoToc", [])
+        if auto_toc:
+            toc_str = " / ".join(f"{t['title']}(P.{t['page']})" for t in auto_toc)
+            report_lines.append(f"- 🏷️ **自动页面标注与目录**：{toc_str}")
+
+        # 3. 自动版面裁图结果
+        auto_figs = rep.get("autoFigures", [])
+        if auto_figs:
+            figs_str = ", ".join(f"`{f['file']}` (P.{f['page']})" for f in auto_figs)
+            report_lines.append(f"- ✂️ **自动版面裁图**：已自动提取 {len(auto_figs)} 张关键示意图：{figs_str}")
+
         report_lines.append("")
         shutil.rmtree(sub_dir)
 

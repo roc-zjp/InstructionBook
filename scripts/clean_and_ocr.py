@@ -199,33 +199,44 @@ def save_webp(bgr: Any, dest: Path, quality: int = WEBP_QUALITY) -> tuple[int, i
     return w, h, size_bytes
 
 
-def run_ocr_on_image(bgr: Any) -> tuple[str, float]:
-    """调用离线 RapidOCR，返回 (识别文本, 平均置信度)。"""
+def run_ocr_on_image(bgr: Any) -> tuple[str, float, list[dict[str, Any]]]:
+    """调用离线 RapidOCR，返回 (识别文本, 平均置信度, 结构化文本框列表)。"""
     engine = get_ocr_engine()
     result, _ = engine(bgr)
     if not result:
-        return "", 0.0
+        return "", 0.0, []
     lines: list[str] = []
     scores: list[float] = []
+    items: list[dict[str, Any]] = []
     for item in result:
+        box = item[0]
         text = str(item[1]).strip()
         score = float(item[2])
         if text:
             lines.append(text)
             scores.append(score)
+            items.append({"box": box, "text": text, "score": score})
     avg_conf = round(sum(scores) / len(scores), 4) if scores else 0.0
-    return "\n".join(lines), avg_conf
+    return "\n".join(lines), avg_conf, items
 
 
-def extract_pdf_pages(pdf_path: Path, out_pages_dir: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+def extract_pdf_pages(
+    pdf_path: Path,
+    out_pages_dir: Path,
+    figures_dir: Path | None = None,
+    auto_crop: bool = True,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
     """用 PyMuPDF 解析 PDF：原生提取 100% 精准文本，并渲染每页高清 WebP 供移动端阅读。"""
     import cv2
     import fitz
     import numpy as np
+    from smart_analyzer import analyze_page_quality_and_spam, classify_page, extract_layout_figures
 
     doc = fitz.open(pdf_path)
+    total_pages = len(doc)
     pages_meta: list[dict[str, Any]] = []
     ocr_pages: list[dict[str, Any]] = []
+    auto_figures: list[dict[str, Any]] = []
 
     for idx, page in enumerate(doc, start=1):
         pix = page.get_pixmap(dpi=150)
@@ -241,13 +252,23 @@ def extract_pdf_pages(pdf_path: Path, out_pages_dir: Path) -> tuple[list[dict[st
 
         text = page.get_text("text").strip()
         conf = 1.0
+        ocr_items: list[dict[str, Any]] = []
+        target_bgr = bgr
         if len(text) < 15:
             # 扫描版 PDF 回退到 RapidOCR
             bleached = bleach_document(bgr)
+            target_bgr = bleached
             w, h, size_bytes = save_webp(bleached, out_path)
-            text, conf = run_ocr_on_image(bleached)
+            text, conf, ocr_items = run_ocr_on_image(bleached)
 
-        is_key = any(kw in text for kw in KEY_PAGE_KEYWORDS)
+        qa = analyze_page_quality_and_spam(bgr, ocr_items, text, idx)
+        page_type, page_type_label = classify_page(text, idx, total_pages)
+        is_key = page_type in ("fault", "panel") or any(kw in text for kw in KEY_PAGE_KEYWORDS)
+
+        if auto_crop and figures_dir is not None and not qa["isSpam"] and not qa["isBlank"]:
+            figs = extract_layout_figures(target_bgr, ocr_items, idx, page_type, figures_dir)
+            auto_figures.extend(figs)
+
         pages_meta.append(
             {
                 "page": idx,
@@ -256,6 +277,10 @@ def extract_pdf_pages(pdf_path: Path, out_pages_dir: Path) -> tuple[list[dict[st
                 "height": h,
                 "sizeBytes": size_bytes,
                 "hash": page_hash,
+                "pageType": page_type,
+                "pageTypeLabel": page_type_label,
+                "sharpness": qa["sharpness"],
+                "spamFlags": qa["flags"],
             }
         )
         ocr_pages.append(
@@ -263,13 +288,15 @@ def extract_pdf_pages(pdf_path: Path, out_pages_dir: Path) -> tuple[list[dict[st
                 "page": idx,
                 "text": text,
                 "confidence": conf,
+                "pageType": page_type,
                 "isKeyPage": is_key,
                 "lowConfidence": bool(text) and conf < LOW_CONF_THRESHOLD,
+                "qa": qa,
             }
         )
 
     doc.close()
-    return pages_meta, ocr_pages
+    return pages_meta, ocr_pages, auto_figures
 
 
 def process_manual(
@@ -282,23 +309,36 @@ def process_manual(
     quality: str = "scanned",
     skip_ocr: bool = False,
     toc: list[dict[str, Any]] | None = None,
+    auto_crop_figures: bool = True,
 ) -> dict[str, Any]:
     """处理单本说明书（支持图片列表或单个 PDF），写入 data/manuals/<manual_id>/。"""
+    from smart_analyzer import (
+        analyze_page_quality_and_spam,
+        build_auto_toc,
+        classify_page,
+        extract_layout_figures,
+    )
+
     norm_brand, norm_category, is_new_brand, is_new_category = ensure_taxonomy_terms(brand, category)
 
     manual_dir = MANUALS_DIR / manual_id
     pages_dir = manual_dir / "pages"
+    figures_dir = manual_dir / "figures"
     pages_dir.mkdir(parents=True, exist_ok=True)
 
     pages_meta: list[dict[str, Any]] = []
     ocr_pages: list[dict[str, Any]] = []
+    auto_figures: list[dict[str, Any]] = []
     source_type = "images"
 
     if len(source_files) == 1 and source_files[0].suffix.lower() == ".pdf":
         source_type = "pdf"
-        pages_meta, ocr_pages = extract_pdf_pages(source_files[0], pages_dir)
+        pages_meta, ocr_pages, auto_figures = extract_pdf_pages(
+            source_files[0], pages_dir, figures_dir=figures_dir, auto_crop=auto_crop_figures
+        )
     else:
         sorted_files = sorted(source_files, key=natural_sort_key)
+        total_pages = len(sorted_files)
         for idx, src in enumerate(sorted_files, start=1):
             bgr = load_image_no_exif(src)
             bgr = resize_if_needed(bgr)
@@ -309,8 +349,14 @@ def process_manual(
             w, h, size_bytes = save_webp(bleached, out_path)
             raw_hash = md5_bytes(src.read_bytes())
 
-            text, conf = ("", 0.0) if skip_ocr else run_ocr_on_image(bleached)
-            is_key = any(kw in text for kw in KEY_PAGE_KEYWORDS)
+            text, conf, ocr_items = ("", 0.0, []) if skip_ocr else run_ocr_on_image(bleached)
+            qa = analyze_page_quality_and_spam(bgr, ocr_items, text, idx)
+            page_type, page_type_label = classify_page(text, idx, total_pages)
+            is_key = page_type in ("fault", "panel") or any(kw in text for kw in KEY_PAGE_KEYWORDS)
+
+            if auto_crop_figures and not skip_ocr and not qa["isSpam"] and not qa["isBlank"]:
+                figs = extract_layout_figures(bleached, ocr_items, idx, page_type, figures_dir)
+                auto_figures.extend(figs)
 
             pages_meta.append(
                 {
@@ -320,6 +366,10 @@ def process_manual(
                     "height": h,
                     "sizeBytes": size_bytes,
                     "sourceHash": raw_hash,
+                    "pageType": page_type,
+                    "pageTypeLabel": page_type_label,
+                    "sharpness": qa["sharpness"],
+                    "spamFlags": qa["flags"],
                 }
             )
             ocr_pages.append(
@@ -327,26 +377,30 @@ def process_manual(
                     "page": idx,
                     "text": text,
                     "confidence": conf,
+                    "pageType": page_type,
                     "isKeyPage": is_key,
                     "lowConfidence": bool(text) and conf < LOW_CONF_THRESHOLD,
+                    "qa": qa,
                 }
             )
 
-    # 写入按页锚定的 ocr.md
+    # 写入按页锚定的 ocr.md（含页面类型标签）
     ocr_lines = [f"# {title}（OCR 检索文本）\n"]
     for p in ocr_pages:
-        flags = []
+        flags = [f"type:{p['pageType']}"]
         if p["isKeyPage"]:
             flags.append("key-page")
         if p["lowConfidence"]:
             flags.append("low-conf")
-        flag_str = f" | flags: {','.join(flags)}" if flags else ""
+        if p["qa"]["isSpam"]:
+            flags.append("spam-suspect")
+        flag_str = f" | flags: {','.join(flags)}"
         ocr_lines.append(f"<!-- page: {p['page']} | conf: {p['confidence']:.2f}{flag_str} -->")
         ocr_lines.append(p["text"] or "(本页无识别文字)")
         ocr_lines.append("")
     (manual_dir / "ocr.md").write_text("\n".join(ocr_lines), encoding="utf-8")
 
-    # 保留已存在的 guide.md 和自定义 toc
+    # 保留已存在的 guide.md 和自定义 toc；若无 toc 则使用自动分类合成的 toc
     existing_meta_path = manual_dir / "meta.json"
     existing_meta = (
         json.loads(existing_meta_path.read_text(encoding="utf-8"))
@@ -354,10 +408,16 @@ def process_manual(
         else {}
     )
     has_guide = (manual_dir / "guide.md").exists()
-    final_toc = toc if toc is not None else existing_meta.get("toc", [])
+    auto_toc = build_auto_toc(pages_meta)
+    final_toc = toc if toc else (existing_meta.get("toc") or auto_toc)
 
     key_pages = [p["page"] for p in ocr_pages if p["isKeyPage"]]
     low_conf_pages = [p["page"] for p in ocr_pages if p["lowConfidence"]]
+    spam_pages = [
+        {"page": p["page"], "score": p["qa"]["spamScore"], "flags": p["qa"]["flags"]}
+        for p in ocr_pages
+        if p["qa"]["isSpam"] or p["qa"]["isBlank"] or p["qa"]["isBlurry"]
+    ]
     valid_confs = [p["confidence"] for p in ocr_pages if p["text"]]
     avg_conf = round(sum(valid_confs) / len(valid_confs), 3) if valid_confs else 0.0
 
@@ -374,6 +434,7 @@ def process_manual(
         "avgOcrConfidence": avg_conf,
         "keyPages": key_pages,
         "lowConfidencePages": low_conf_pages,
+        "autoFigures": auto_figures,
         "toc": final_toc,
         "pages": pages_meta,
         "updatedAt": date.today().isoformat(),
@@ -391,6 +452,9 @@ def process_manual(
         "avgConf": avg_conf,
         "keyPages": key_pages,
         "lowConfPages": low_conf_pages,
+        "spamPages": spam_pages,
+        "autoToc": final_toc,
+        "autoFigures": auto_figures,
     }
 
 
